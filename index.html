@@ -28,6 +28,10 @@ input{font:inherit}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:10px;padding:calc(var(--st) + 10px) 16px 10px;background:rgba(15,18,16,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:.04em;direction:ltr;display:flex;align-items:center;gap:8px}
 .brand b{color:var(--sun);font-weight:900}
+.sig{direction:ltr;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;margin:34px 0 calc(var(--sb) + 10px);padding-top:18px;border-top:1px solid var(--line)}
+.sig .gz{font-family:var(--serif);font-size:20px;letter-spacing:.06em;color:var(--text)}.sig .a{color:var(--sun)}
+.sig .line{font-size:10px;letter-spacing:.16em;color:var(--faint);font-weight:500}
+.sig .cr{direction:rtl;font-size:11.5px;color:var(--faint)}
 .brand .bw{display:flex;flex-direction:column;align-items:flex-start;line-height:1}.brand .bw>span{display:flex;gap:6px}
 .brand small{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.32em;color:var(--dim);margin-top:4px}
 .brand i{width:9px;height:9px;border-radius:50%;background:var(--sun);display:inline-block;box-shadow:0 0 12px var(--sun)}
@@ -659,7 +663,8 @@ function renderHome(){view="home";P=null;$("#dock").hidden=true;document.body.cl
     <div class="tcards">${TEMPLATES.map(t=>{const p=PR[t.id],n=p?p.shots.length:t.shots.length,done=p?p.shots.filter(s=>s.cells.every(c=>c.has)).length:0;
       return `<button class="tcard" data-t="${t.id}">${miniFrame(t)}<div class="tx"><h2>${esc(t.name)}${t.temp?'<span class="badge">זמנית</span>':""}</h2><span class="tag">${esc(t.tag)}</span><p>${esc(t.desc)}</p>
       <div class="meta"><span>${n} שוטים · ${mmss(p?projDur(p):tplDur(t))}</span>${done?`<b>צולמו ${done} מתוך ${n}</b>`:""}</div></div></button>`}).join("")}</div>
-    <div class="note warm"><b>מצלמים אנשים?</b> התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק אחרי שביקשתם רשות.</div>`;
+    <div class="note warm"><b>מצלמים אנשים?</b> התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק אחרי שביקשתם רשות.</div>
+    <footer class="sig"><span class="gz">G.Z <span class="a">a</span>LAB</span><span class="line">APPS BY GAL ZIV MOTION LAB · v${VERSION}</span><span class="cr">© כל הזכויות שמורות</span></footer>`;
   scrollTo(0,0)}
 function cellBtn(t,si,ci,c,lay){const r=LAYOF(lay)[ci];const st=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;
   const lab=lay==="full"?"צילום":SD(si).cells[ci][0];
@@ -902,7 +907,7 @@ function renderMenu(){const it=(go,ic,b,s)=>`<button class="mi" data-go="${go}">
     +it("install",MI.install,"הורדת האייקון לטלפון",isInstalled()?"כבר מותקן כאן. ככה מוסיפים למכשיר נוסף":"או לטאבלט. נפתח כמו אפליקציה")
     +it("add",MI.add,"הוספת שוט",view==="proj"?"סלפי, מטייל מספר, מפה, טיימלאפס ועוד":"קודם פותחים תבנית")
     +it("update",MI.update,"עדכון האפליקציה","גרסה "+VERSION+". לוחצים, והיא מתעדכנת לבד")
-    +it("news",MI.news,"מה חדש","")+it("about",MI.about,"אודות ופרטיות","")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס</div>`}
+    +it("news",MI.news,"מה חדש","")+it("about",MI.about,"אודות ופרטיות","")+`<div class="mfoot">גרסה ${VERSION} · ${APP_DATE} · אב-טיפוס<br>© כל הזכויות שמורות · <span style="direction:ltr;display:inline-block">G.Z aLAB</span></div>`}
 function menu(on){if(on)renderMenu();$("#drawer").classList.toggle("on",on);$("#scrim").hidden=!on}
 $("#menuBtn").onclick=()=>menu(true);$("#scrim").onclick=()=>menu(false);
 addEventListener("keydown",e=>{if(e.key==="Escape"){menu(false);$("#sheet").hidden=true}});
