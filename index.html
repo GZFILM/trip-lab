@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trip Lab">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;700;800&family=Secular+One&family=Suez+One&family=Varela+Round&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Bellefair&family=Fredoka:wght@600&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&family=Playpen+Sans+Hebrew:wght@700&family=Rubik:wght@700&family=Rubik+Dirt&family=Secular+One&family=Varela+Round&display=swap">
 <style>
 :root{--bg:#0f1210;--panel:#171b18;--panel2:#1e2420;--line:#2b322d;--text:#f3f0e8;--dim:#aab1a8;--faint:#727a71;--sun:#e9b768;--sage:#93b99a;--red:#e5574b;
   --serif:"Secular One","Heebo",system-ui,sans-serif;--sans:"Heebo",system-ui,-apple-system,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -218,6 +218,43 @@ h1,h2,h3,.brand,.shot .num,.cap input{font-synthesis:none}
 .splash .copy span{direction:ltr;display:inline-block;letter-spacing:.12em}
 @keyframes rise{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* gate: the first page after the app opens (like TRAILER LAB) */
+body.atgate main{max-width:none;padding:0}
+body.atgate .top{position:absolute;left:0;right:0;background:transparent;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.gate{position:relative;min-height:100vh;min-height:100dvh;display:flex;overflow:hidden;background:var(--bg);isolation:isolate}
+.reel{position:absolute;z-index:-1;inset:-4% -30% auto;height:64%;display:flex;flex-direction:column;gap:12px;transform:rotate(-7deg);transform-origin:50% 40%}
+.reel .strip{flex:1;min-height:0;display:flex;justify-content:center;gap:10px;padding:13px 0;background:#000;border-block:1px solid rgba(233,183,104,.25);position:relative;animation:drift 46s ease-in-out infinite alternate}
+.reel .strip:nth-child(2){animation-direction:alternate-reverse}
+.reel .strip::before,.reel .strip::after{content:"";position:absolute;inset-inline:0;height:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 8px,transparent 8px 20px)}
+.reel .strip::before{top:4px}.reel .strip::after{bottom:4px}
+.reel .fr{height:100%;aspect-ratio:4/5;flex:none;border-radius:4px;overflow:hidden}
+.reel .fr .mini{width:100%;height:100%}.reel .fr svg{display:block}
+@keyframes drift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+.gate::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(75% 34% at 50% 45%,rgba(15,18,16,.86),rgba(15,18,16,.3) 100%),linear-gradient(to bottom,rgba(15,18,16,.55) 0,rgba(15,18,16,.12) 22%,rgba(15,18,16,.62) 48%,var(--bg) 66%)}
+.gatein{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:84px 16px calc(var(--sb) + 10px)}
+.gate .lockup{display:flex;flex-direction:column;align-items:flex-end;direction:ltr}
+.gate .mark{font-family:var(--serif);font-weight:400;font-size:clamp(64px,20.5vw,132px);letter-spacing:.05em;line-height:.9;color:var(--text);text-shadow:0 3px 22px #000,0 0 40px rgba(233,183,104,.4)}
+.gate .mark b{font-weight:400;color:var(--sun)}
+.gate .soon{font-family:var(--serif);font-size:clamp(16px,4.4vw,26px);line-height:1;letter-spacing:.12em;color:#16130b;background:linear-gradient(180deg,#f3c57d,#dda14c);padding:.28em .6em .32em;border-radius:4px;margin:.35em .1em 0 0}
+.gtag{margin:0 0 10px;padding:3px 14px;border-radius:99px;background:rgba(15,18,16,.72);font-family:var(--serif);font-size:clamp(18px,5.2vw,24px);text-align:center;white-space:nowrap;text-shadow:0 2px 10px #000}
+.gtag em{font-style:normal;color:var(--sun)}
+.doors{width:100%;display:grid;gap:12px}
+.door{display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:92px;padding:12px;border-radius:14px;border:1px solid #485048;background:#1d221e;text-align:start}
+.door.main{background:linear-gradient(180deg,#f3c57d,#dda14c);border-color:#f3c57d;color:#16130b;box-shadow:0 6px 34px rgba(233,183,104,.28)}
+.door:active{transform:scale(.985)}
+.dic{flex:none;width:66px;height:66px;border-radius:10px;display:grid;place-items:center;background:rgba(233,183,104,.14) center/cover;color:var(--sun)}
+.door.main .dic{background-color:#16130b;color:#f3c57d}.dic svg{width:34px;height:34px;filter:drop-shadow(0 1px 5px rgba(0,0,0,.8))}
+.dic.pic{width:58px;height:84px;color:#fff!important}
+.dtx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.dtx b{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.1}
+.dtx small{white-space:pre-line;font-size:14px;line-height:1.3;color:var(--dim);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.door.main small{color:#2b1d08}
+.gatelink{justify-self:center;padding:8px 14px;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+.gate .sig{margin:8px 0 0;border-top:0;padding-top:6px;width:100%}
+.ptitle{font-family:var(--serif);font-weight:400;font-size:clamp(34px,10vw,52px);line-height:1.05;background:linear-gradient(180deg,#f6d39a,#dda14c);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:8px}
+.trip .acts{display:flex;gap:6px;flex:none}
+.trip .acts button{padding:7px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+body.atgate .brand{visibility:hidden}
 /* my trips */
 .trips{margin:8px 0 18px}
 .trips h2{font-family:var(--serif);font-size:20px;margin:0 4px 8px}
@@ -260,6 +297,7 @@ h1,h2,h3,.brand,.shot .num,.cap input{font-synthesis:none}
 <video id="camVideo" playsinline muted autoplay hidden></video>
 <input type="file" id="file" accept="video/*,image/*" hidden>
 <input type="file" id="logoFile" accept="image/*" hidden>
+<input type="file" id="musFile" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
 
 <!-- player -->
 <div class="ov" id="play" hidden>
@@ -269,7 +307,7 @@ h1,h2,h3,.brand,.shot .num,.cap input{font-synthesis:none}
   <div class="opts">
     <div class="row"><span>צורה</span><div class="seg" id="raSeg"><button data-v="v">לאורך · אינסטגרם</button><button data-v="h">לרוחב · יוטיוב</button></div></div>
     <div class="row"><span>איכות</span><div class="seg" id="qSeg"><button data-v="sd">רגילה</button><button data-v="hd">גבוהה</button></div></div>
-    <div class="row"><span>מוזיקה</span><div class="seg" id="musSeg"><button data-v="none">בלי</button><button data-v="open">אוויר פתוח</button><button data-v="morning">בוקר שקט</button></div></div>
+    <div class="row mus"><span>מוזיקה</span><div class="seg" id="musSeg"></div></div>
     <div class="row"><span>גופן</span><div class="seg" id="fontSeg"></div></div>
     <div class="row"><span>כותרות</span><div class="seg" id="styleSeg"></div></div>
     <div class="row"><span>עוצמת האפקטים</span><div class="seg" id="lvSeg"><button data-v="low">נמוך</button><button data-v="mid">בינוני</button><button data-v="high">גבוה</button></div></div>
@@ -301,18 +339,18 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-x,3);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const VERSION="0.4",APP_DATE="6/12/2026";
+const VERSION="0.5",APP_DATE="6/12/2026";
 const APP_URL=location.origin+location.pathname;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IOS_SAFARI=IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
-const fontsReady=(async()=>{try{await Promise.race([Promise.all(['700 40px "Frank Ruhl Libre"','900 40px "Frank Ruhl Libre"','500 40px Heebo','700 40px Heebo','800 40px Heebo','400 40px "Varela Round"','400 40px "Suez One"','700 40px "Amatic SC"'].map(f=>document.fonts.load(f,"אבג abc"))),new Promise(r=>setTimeout(r,4000))])}catch(e){}})();
+const fontsReady=(async()=>{try{await Promise.race([Promise.all(['500 40px Heebo','700 40px Heebo','800 40px Heebo','700 40px Rubik','400 40px "Secular One"','400 40px Bellefair','700 40px Karantina','600 40px Fredoka','400 40px "Varela Round"','700 40px "Playpen Sans Hebrew"','400 40px "Rubik Dirt"','700 40px "Amatic SC"'].map(f=>document.fonts.load(f,"אבג abc"))),new Promise(r=>setTimeout(r,4000))])}catch(e){}})();
 function toast(t,ms){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),ms||2800)}
 
 /* ============ TEMPLATES ============
    lay: full = whole 9:16 frame; split2 = top and bottom; split4 = 2×2 (each cell is itself 9:16).
    d = seconds the shot stays on screen. cap = the title on that shot (Omer can change it). people = a privacy note in the camera. */
-const END_D=3.4;
+const END_D=4.6;
 const TEMPLATES=[
  {id:"before",name:"לפני הטיול",tag:"ההכנות",color:"#d9a35b",desc:"התרמיל, המפה והבוקר של היציאה. סרטון שמזמין להצטרף.",
   end:["נתראה בשביל","עומר זיו · טיולים וטרקים","letswalk.co.il"],
@@ -417,11 +455,11 @@ const EXTRA={full:{lay:"full",d:3,name:"שוט נוסף",what:"כל רגע טו�
 const LS="triplab.projects";
 let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){PR={}}
 let P=null;
-function saveAll(){try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור בטלפון.")}}
+function saveAll(){if(P)P.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור בטלפון.")}}
 function newProj(tid){const t=TPL[tid],st=Date.now().toString(36);
   return{pid:tid+"-"+st,at:Date.now(),tid,shots:t.shots.map((sh,i)=>({def:i,cap:sh.cap||"",cells:LAY[sh.lay].map((_,ci)=>({id:`${tid}-${i}-${ci}-${st}`,has:false}))})),end:[...t.end],music:"none",field:true,q:"sd"}}
 /* a trip = one project. A template keeps one unnamed draft; once the trip gets a group, date and place it is saved under "הטיולים שלי" */
-const draftOf=tid=>Object.values(PR).find(p=>p.tid===tid&&!p.info);
+const draftOf=tid=>Object.values(PR).find(p=>p.tid===tid&&!p.info&&!realShots(p));
 const realShots=p=>p.shots.reduce((a,s)=>a+s.cells.filter(c=>c.has&&c.kind!=="demo"&&c.kind!=="map").length,0);
 const tripName=p=>p.info?[p.info.group,p.info.dest].filter(Boolean).join(" · ")||TPL[p.tid].name:TPL[p.tid].name;
 const fmtDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?`${+m[3]}/${+m[2]}/${m[1]}`:""};
@@ -564,7 +602,7 @@ function drawShot(ctx,W,H,s,lt,withCap){const k=Math.min(W,H)/720,R=LAYOF(s.sh.l
   if(withCap)caption(ctx,W,H,s,lt)}
 function caption(ctx,W,H,s,lt){const txt=(s.ps.cap||"").trim();if(!txt)return;const k=Math.min(W,H)/720,big=s.i===0&&!s.sh.map,full=s.sh.lay==="full",onMap=!!s.sh.map;
   const a=clamp((lt-.25)/.5,0,1)*clamp((s.d-lt)/.25,0,1);if(a<=0)return;
-  const st=P.tstyle||"clean",fo=FONTS[P.font]||FONTS.frank,size=(big?74:54)*k*fo.k;ctx.save();ctx.font=fo.css(size,false);ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";
+  const st=P.tstyle||"clean",fo=FONTS[FONT()],size=(big?74:54)*k*fo.k;ctx.save();ctx.font=fo.css(size,false);ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";
   const lines=wrap(ctx,txt,W*.8),lh=size*1.2,cy=s.sh.map?H*.14:full?H*(big?.45:.68):H*.5,y0=cy-(lines.length-1)*lh/2+(1-ease(a))*16*k;
   ctx.globalAlpha=a;
   const boxed=!onMap&&(st!=="clean"||!full);
@@ -576,15 +614,21 @@ function caption(ctx,W,H,s,lt){const txt=(s.ps.cap||"").trim();if(!txt)return;co
   if(big&&st==="clean"){ctx.shadowBlur=0;ctx.fillStyle="#e9b768";const lw=70*k*ease(clamp((lt-.6)/.5,0,1));ctx.fillRect(W/2-lw/2,y0+(lines.length-.5)*lh+18*k,lw,3*k)}
   ctx.restore()}
 /* title fonts Omer can pick; k = size correction so they look the same size */
-const FONTS={frank:{n:"ספרותי",k:1,css:(s,b)=>`${b?900:700} ${s}px "Frank Ruhl Libre",Georgia,serif`},
-  heebo:{n:"נקי",k:.92,css:(s,b)=>`800 ${s}px Heebo,sans-serif`},
+const FONTS={rubik:{n:"האתר של עומר",k:.95,css:s=>`700 ${s}px Rubik,Heebo,sans-serif`},
+  heebo:{n:"נקי",k:.92,css:s=>`800 ${s}px Heebo,sans-serif`},
+  secular:{n:"כותרת",k:.95,css:s=>`400 ${s}px "Secular One",Heebo,sans-serif`},
+  bellefair:{n:"אלגנטי",k:1.08,css:s=>`400 ${s}px Bellefair,Georgia,serif`},
+  karantina:{n:"צר וגבוה",k:1.32,css:s=>`700 ${s}px Karantina,Heebo,sans-serif`},
+  fredoka:{n:"רך",k:.95,css:s=>`600 ${s}px Fredoka,Heebo,sans-serif`},
   varela:{n:"עגול",k:.92,css:s=>`400 ${s}px "Varela Round",Heebo,sans-serif`},
-  suez:{n:"כבד",k:.95,css:s=>`400 ${s}px "Suez One",serif`},
+  playpen:{n:"שובב",k:.86,css:s=>`700 ${s}px "Playpen Sans Hebrew",Heebo,sans-serif`},
+  dirt:{n:"שביל מאובק",k:.95,css:s=>`400 ${s}px "Rubik Dirt",Heebo,sans-serif`},
   amatic:{n:"כתב יד",k:1.35,css:s=>`700 ${s}px "Amatic SC",Heebo,sans-serif`}};
+const FONT=()=>FONTS[P&&P.font]?P.font:"rubik";
 const TSTYLES={clean:"על הווידאו",box:"בתוך תיבה",band:"פס צבע"};
 function drawEnd(ctx,W,H,lt,d,end){const k=Math.min(W,H)/720;ctx.save();ctx.fillStyle=`rgba(8,10,8,${.74*ease(clamp(lt/.6,0,1))})`;ctx.fillRect(0,0,W,H);
   ctx.textAlign="center";ctx.textBaseline="middle";const f=(i)=>clamp((lt-.25-i*.3)/.5,0,1)*clamp((d-lt)/.35+.0001,0,1);
-  const fo=FONTS[P.font]||FONTS.frank;
+  const fo=FONTS[FONT()];
   ctx.direction="rtl";ctx.globalAlpha=f(0);ctx.fillStyle="#fff";ctx.font=fo.css(64*k*fo.k,true);
   const L=wrap(ctx,end[0]||"",W*.82);L.forEach((l,i)=>ctx.fillText(l,W/2,H*.43+(i-(L.length-1)/2)*72*k+(1-ease(f(0)))*14*k));
   ctx.fillStyle="#e9b768";ctx.fillRect(W/2-35*k,H*.43+(L.length-1)*36*k+52*k,70*k,3*k);
@@ -595,6 +639,8 @@ function drawEnd(ctx,W,H,lt,d,end){const k=Math.min(W,H)/720;ctx.save();ctx.fill
   if(lg&&lg.naturalWidth){const lh=72*k,lw=Math.min(220*k,lh*lg.naturalWidth/lg.naturalHeight),gap=url?22*k:0,tot=lw+gap+uw,x0=W/2-tot/2;
     ctx.drawImage(lg,x0,yR-lh/2,lw,lh);ctx.textAlign="left";if(url)ctx.fillText(url,x0+lw+gap,yR)}
   else ctx.fillText(url,W/2,yR);
+  const tr=TRACKS[P.music];if(tr){ctx.globalAlpha=f(2)*.75;ctx.direction="ltr";ctx.textAlign="center";ctx.fillStyle="#c9cec6";ctx.font=`400 ${Math.max(11,14*k)}px Heebo,sans-serif`;
+    ctx.fillText(`Music: "${tr.en}" by Kevin MacLeod (incompetech.com) · CC BY 4.0`,W/2,H-40*k,W*.92)}
   ctx.restore()}
 function drawFrame(ctx,W,H,S,t){ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);if(!S.length)return;
   const T=totalOf(S),i=segAt(S,t),s=S[i];
@@ -614,6 +660,18 @@ function voice(oc,out,type,f,t,dur,lvl,att,rel,det,lp){const o=oc.createOscillat
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+att);g.gain.setValueAtTime(lvl,Math.max(t+att,t+dur-rel));g.gain.linearRampToValueAtTime(0,t+dur);
   let n=o;if(lp){const fl=oc.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)}
 function pluck(oc,out,f,t,lvl,type,len){const o=oc.createOscillator();o.type=type||"triangle";o.frequency.value=f;const g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+(len||1.4));o.connect(g);g.connect(out);o.start(t);o.stop(t+(len||1.4)+.05)}
+/* upbeat trip tracks by Kevin MacLeod (incompetech.com), CC BY 4.0: the credit goes on the end card, inside the video.
+   Each file is the first 60 s with a 3 s fade, -16 LUFS. */
+const TRACKS={t1:{n:"קליל",en:"Carefree"},t2:{n:"יום שמח",en:"Life of Riley"},t3:{n:"תופים",en:"Pamgaea"},t4:{n:"השראה",en:"Inspired"},t5:{n:"קצבי",en:"Wallpaper"},t6:{n:"בדרך",en:"Daily Beetle"}};
+const musAB=new Map();
+async function musBytes(k){if(musAB.has(k))return musAB.get(k);let ab=null;
+  if(TRACKS[k]){const r=await fetch("music/"+k+".mp3");if(r.ok)ab=await r.arrayBuffer()}
+  else if(k==="mine"&&P){const b=await getClip("mus-"+P.pid);if(b)ab=await b.arrayBuffer()}
+  if(ab&&k!=="mine")musAB.set(k,ab);return ab}
+async function musBuf(oc){try{const ab=await musBytes(P.music);if(!ab)return null;return await new Promise((res,rej)=>{const p=oc.decodeAudioData(ab.slice(0),res,rej);if(p&&p.then)p.then(res,rej)})}catch(e){console.error("music",e);return null}}
+let prevA=null;async function previewMusic(k){try{if(prevA){prevA.pause();prevA=null}let u=null;
+  if(TRACKS[k])u="music/"+k+".mp3";else if(k==="mine"){const b=await getClip("mus-"+P.pid);if(b)u=URL.createObjectURL(b)}
+  if(!u)return;const a=new Audio(u);prevA=a;a.volume=.8;await a.play();setTimeout(()=>{if(prevA===a){a.pause();prevA=null}},9000)}catch(e){}}
 /* two original tunes, written for the app: no rights issues on Instagram */
 const MUSIC={
   open(oc,T,out){const CH=[[62,66,69,50],[61,64,69,45],[59,62,66,47],[59,62,67,43]],bar=3;
@@ -653,7 +711,7 @@ function limiter(oc){const l=oc.createDynamicsCompressor();l.threshold.value=-6;
 async function previewSfx(k){if(!SFX[k])return;unlockAudio();try{const sr=48000,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,sr*3,sr),g=oc.createGain();g.gain.value=sfxGain(k,false);const lim=limiter(oc);g.connect(lim);lim.connect(oc.destination);SFX[k](oc,g,0,3);
   const buf=await new Promise((res,rej)=>{const pr=oc.startRendering();if(pr&&pr.then)pr.then(res,rej);else oc.oncomplete=e=>res(e.renderedBuffer)});const ac=audioCtx();await ac.resume();const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start()}catch(e){}}
 async function renderAudio(S,T){const sr=48000,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(2,Math.ceil(sr*(T+.4)),sr);
-  const hasMus=P.music&&P.music!=="none"&&MUSIC[P.music];
+  const hasMus=P.music&&P.music!=="none"&&(MUSIC[P.music]||TRACKS[P.music]||P.music==="mine");
   for(const s of S){if(s.kind!=="shot"||(P.field===false&&!VOICE(s.sh)))continue;const c=s.ps.cells.find(x=>x.has&&x.kind==="video");const buf=await audioOf(c);if(!buf)continue;
     const src=oc.createBufferSource();src.buffer=buf;const rate=c.rate||1;src.playbackRate.value=rate;const g=oc.createGain(),lv=VOICE(s.sh)?1.25:hasMus?.55:1,e=s.t0+s.d;
     g.gain.setValueAtTime(0,s.t0);g.gain.linearRampToValueAtTime(lv,s.t0+.06);g.gain.setValueAtTime(lv,e-.1);g.gain.linearRampToValueAtTime(0,e);
@@ -661,7 +719,7 @@ async function renderAudio(S,T){const sr=48000,OC=window.OfflineAudioContext||wi
   const sfxBus=limiter(oc);sfxBus.connect(oc.destination);
   for(const s of S){if(s.kind!=="shot"||!s.ps.sfx||!SFX[s.ps.sfx])continue;const g=oc.createGain(),e=s.t0+s.d,lv=sfxGain(s.ps.sfx,hasMus)*(VOICE(s.sh)?.35:1);
     g.gain.setValueAtTime(0,s.t0);g.gain.linearRampToValueAtTime(lv,s.t0+.08);g.gain.setValueAtTime(lv,e-.15);g.gain.linearRampToValueAtTime(0,e);g.connect(sfxBus);try{SFX[s.ps.sfx](oc,g,s.t0,s.d)}catch(err){console.error(err)}}
-  if(hasMus){const m=oc.createGain();m.gain.setValueAtTime(0,0);m.gain.linearRampToValueAtTime(.9,.8);for(const s of S){if(s.kind!=="shot"||!VOICE(s.sh))continue;const a=Math.max(.85,s.t0-.25),b=s.t0+s.d;m.gain.setValueAtTime(.9,a);m.gain.linearRampToValueAtTime(.22,s.t0+.1);m.gain.setValueAtTime(.22,b-.1);m.gain.linearRampToValueAtTime(.9,b+.35)}m.gain.setValueAtTime(.9,Math.max(.9,T-2.2));m.gain.linearRampToValueAtTime(0,T);m.connect(oc.destination);MUSIC[P.music](oc,T,m)}
+  if(hasMus){const m=oc.createGain();m.gain.setValueAtTime(0,0);m.gain.linearRampToValueAtTime(.9,.8);for(const s of S){if(s.kind!=="shot"||!VOICE(s.sh))continue;const a=Math.max(.85,s.t0-.25),b=s.t0+s.d;m.gain.setValueAtTime(.9,a);m.gain.linearRampToValueAtTime(.22,s.t0+.1);m.gain.setValueAtTime(.22,b-.1);m.gain.linearRampToValueAtTime(.9,b+.35)}m.gain.setValueAtTime(.9,Math.max(.9,T-2.2));m.gain.linearRampToValueAtTime(0,T);m.connect(oc.destination);if(MUSIC[P.music])MUSIC[P.music](oc,T,m);else{const b=await musBuf(oc);if(b){const lv=oc.createGain();lv.gain.value=P.music==="mine"?.7:.8;const src=oc.createBufferSource();src.buffer=b;src.loop=b.duration<T;src.connect(lv);lv.connect(m);src.start(0)}}}
   return await new Promise((res,rej)=>{const pr=oc.startRendering();if(pr&&pr.then)pr.then(res,rej);else oc.oncomplete=e=>res(e.renderedBuffer)})}
 
 /* ============ PLAYER ============ */
@@ -710,24 +768,51 @@ trek:`<rect width="100" height="125" fill="url(#g)"/><path d="M0 62 L18 38 L30 5
 oneday:`<rect width="100" height="125" fill="url(#g)"/><path d="M12 66 A38 38 0 0 1 88 66" stroke="#ffffff70" stroke-width="1.4" stroke-dasharray="2 3" fill="none"/><circle cx="14" cy="60" r="4" fill="#ffe2a8"/><circle cx="50" cy="28" r="7" fill="#fff4cc"/><circle cx="86" cy="60" r="5" fill="#ff9e6b"/><path d="M0 70 L26 56 L48 66 L72 52 L100 66 V125 H0Z" fill="#4a3d63"/><path d="M0 94 L34 82 L70 92 L100 84 V125 H0Z" fill="#2c2440"/><path d="M50 125 C44 112 60 104 52 94" stroke="#e7d8f5" stroke-width="3" stroke-dasharray="4 3" fill="none"/>`};
 function miniFrame(t){const c=t.color;
   return `<div class="mini"><svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="g-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}55"/></linearGradient></defs>${(MINI[t.id]||MINI.during).replaceAll("url(#g)",`url(#g-${t.id})`)}</svg></div>`}
-function renderHome(){view="home";P=null;$("#dock").hidden=true;document.body.classList.remove("hz");setTimeout(rememberSpot,0);
-  const trips=Object.values(PR).filter(p=>p.info).sort((a,b)=>(b.info.date||"").localeCompare(a.info.date||"")||(b.at||0)-(a.at||0));
-  $("#view").innerHTML=`<section class="hero"><h1>מצלמים בשטח, <em>יוצאים עם סרטון</em></h1>
-    <p>בוחרים תבנית, מצלמים כל שוט עד 5 שניות לפי הרשימה, ומקבלים סרטון אנכי לאינסטגרם, 20–30 שניות. בלי לערוך בבית.</p></section>
-    ${trips.length?`<section class="trips"><h2>הטיולים שלי</h2>${trips.map(p=>{const th=(p.shots.flatMap(s=>s.cells).find(c=>c.has&&c.thumb)||{}).thumb,n=p.shots.length,done=p.shots.filter(s=>s.cells.every(c=>c.has)).length;
-      return `<button class="trip" data-pid="${esc(p.pid)}">${th?`<img src="${th}" alt="">`:'<span class="ph"></span>'}<span class="tx"><b>${esc(tripName(p))}</b><small>${esc([fmtDate(p.info.date),TPL[p.tid].name].filter(Boolean).join(" · "))}</small><span class="pr">צולמו ${done} מתוך ${n}</span></span></button>`}).join("")}</section><h2 style="font-family:var(--serif);font-size:20px;margin:0 4px 8px">טיול חדש: בוחרים תבנית</h2>`:""}
-    <div class="tcards">${TEMPLATES.map(t=>{const p=draftOf(t.id),n=p?p.shots.length:t.shots.length,done=p?p.shots.filter(s=>s.cells.every(c=>c.has)).length:0;
-      return `<button class="tcard" data-t="${t.id}">${miniFrame(t)}<div class="tx"><h2>${esc(t.name)}${t.temp?'<span class="badge">זמנית</span>':""}</h2><span class="tag">${esc(t.tag)}</span><p>${esc(t.desc)}</p>
-      <div class="meta"><span>${n} שוטים · ${mmss(p?projDur(p):tplDur(t))}</span>${done?`<b>צולמו ${done} מתוך ${n}</b>`:""}</div></div></button>`}).join("")}</div>
-    <div class="note warm"><b>מצלמים אנשים?</b> התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק אחרי שביקשתם רשות.</div>
-    <footer class="sig"><span class="gz">G.Z <span class="a">a</span>LAB</span><span class="line">APPS BY GAL ZIV MOTION LAB · v${VERSION}</span><span class="cr">© כל הזכויות שמורות</span></footer>`;
+/* the trips Omer can go back to: named ones, and unnamed ones that already have a real shot. Newest first. */
+const tripList=()=>Object.values(PR).filter(p=>p.info||realShots(p)).sort((a,b)=>(b.at||0)-(a.at||0));
+const tripThumb=p=>(p.shots.flatMap(s=>s.cells).find(c=>c.has&&c.thumb&&c.kind!=="demo")||p.shots.flatMap(s=>s.cells).find(c=>c.has&&c.thumb)||{}).thumb;
+const tripDone=p=>p.shots.filter(s=>s.cells.every(c=>c.has)).length;
+function offPage(v){view=v;P=null;$("#dock").hidden=true;document.body.classList.remove("hz");document.body.classList.toggle("atgate",v==="home");setTimeout(rememberSpot,0)}
+const BACK=`<button class="back" data-gate>→ חזרה</button>`;
+function bindGate(){document.querySelectorAll("[data-gate]").forEach(b=>b.onclick=renderHome)}
+/* gate: continue a trip, or a new trip */
+function renderHome(){offPage("home");const l=tripList(),n=l.length,x=l[0],th=x&&tripThumb(x),h=Math.ceil(TEMPLATES.length/2);
+  $("#view").innerHTML=`<section class="gate"><div class="reel" aria-hidden="true">${[TEMPLATES.slice(0,h),TEMPLATES.slice(h)].map(r=>`<div class="strip">${[...r,...r].map(t=>`<div class="fr">${miniFrame(t)}</div>`).join("")}</div>`).join("")}</div>
+    <div class="gatein"><div class="lockup"><h1 class="mark">TRIP<b>LAB</b></h1><div class="soon">LET&#39;S REEL</div></div>
+      <p class="gtag">מצלמים בשטח, <em>יוצאים עם סרטון</em></p>
+      <div class="doors">
+        ${n?`<button class="door main" id="goCont"><span class="dic${th?" pic":""}" ${th?`style="background-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(${th})"`:""}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="dtx"><b>המשך טיול</b><small>${n===1?esc(tripName(x)+(x.info?"":" · בלי שם"))+"\nצולמו "+tripDone(x)+" מתוך "+x.shots.length+" שוטים":n+" טיולים מחכים לכם"}</small></span></button>`:""}
+        <button class="door${n?"":" main"}" id="goNew"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="dtx"><b>טיול חדש</b><small>בוחרים תבנית ומתחילים לצלם</small></span></button>
+        ${n===1?'<button class="gatelink" id="goAll">שינוי שם או מחיקה</button>':""}
+      </div>
+      <footer class="sig"><span class="gz">G.Z <span class="a">a</span>LAB</span><span class="line">APPS BY GAL ZIV MOTION LAB · v${VERSION}</span><span class="cr">© כל הזכויות שמורות</span></footer></div></section>`;
+  const c=$("#goCont");if(c)c.onclick=()=>{const l=tripList();if(l.length===1)openProj(l[0].pid);else renderTrips()};
+  $("#goNew").onclick=renderTpls;const a=$("#goAll");if(a)a.onclick=renderTrips;
+  scrollTo(0,0)}
+/* new trip: pick a template */
+function renderTpls(){offPage("tpls");
+  $("#view").innerHTML=`${BACK}<h1 class="ptitle">טיול חדש</h1>
+    <p class="small" style="color:var(--dim);font-size:15px;margin:6px 4px 0">בוחרים תבנית, מצלמים כל שוט עד 5 שניות לפי הרשימה, ומקבלים סרטון של 20–30 שניות. בלי לערוך בבית. הכול נשמר לבד.</p>
+    <div class="tcards">${TEMPLATES.map(t=>`<button class="tcard" data-t="${t.id}">${miniFrame(t)}<div class="tx"><h2>${esc(t.name)}</h2><span class="tag">${esc(t.tag)}</span><p>${esc(t.desc)}</p>
+      <div class="meta"><span>${t.shots.length} שוטים · ${mmss(tplDur(t))}</span></div></div></button>`).join("")}</div>
+    <div class="note warm"><b>מצלמים אנשים?</b> התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק אחרי שביקשתם רשות.</div>`;
+  bindGate();scrollTo(0,0)}
+/* all saved trips */
+function renderTrips(){const l=tripList();if(!l.length){renderHome();return}offPage("trips");
+  $("#view").innerHTML=`${BACK}<h1 class="ptitle">המשך טיול</h1><p class="small" style="color:var(--dim);font-size:15px;margin:6px 4px 14px">בוחרים טיול וממשיכים בדיוק איפה שעצרתם.</p>
+    ${l.map(p=>{const th=tripThumb(p);return `<div class="trip"><button data-open="${esc(p.pid)}" style="display:contents">${th?`<img src="${th}" alt="">`:'<span class="ph"></span>'}<span class="tx"><b>${esc(p.info?tripName(p):"טיול בלי שם")}</b><small>${esc([p.info&&fmtDate(p.info.date),TPL[p.tid].name].filter(Boolean).join(" · "))}</small><span class="pr">צולמו ${tripDone(p)} מתוך ${p.shots.length}</span></span></button>
+      <span class="acts"><button data-name="${esc(p.pid)}">${p.info?"✎ שם":"שמירה"}</button><button data-kill="${esc(p.pid)}">מחיקה</button></span></div>`}).join("")}`;
+  bindGate();
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProj(b.dataset.open));
+  document.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>tripSheet(false,renderTrips,PR[b.dataset.name]));
+  document.querySelectorAll("[data-kill]").forEach(b=>b.onclick=()=>{const p=PR[b.dataset.kill];ask("למחוק את הטיול?","כל הצילומים והכותרות של \""+(p.info?tripName(p):"טיול בלי שם")+"\" יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of p.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+p.pid);delete PR[p.pid];saveAll();renderTrips()})});
   scrollTo(0,0)}
 function cellBtn(t,si,ci,c,lay){const r=LAYOF(lay)[ci];const st=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;
   const lab=lay==="full"?"צילום":SD(si).cells[ci][0];
   return `<button class="cell${c.has?" has":""}" style="${st}" data-si="${si}" data-ci="${ci}" aria-label="${esc(lab)}">${c.has?(c.thumb?`<img src="${c.thumb}" alt="">`:"")+(c.kind==="demo"?'<span class="demo">דוגמה</span>':""):`<span class="plus">+</span>${lay==="split4"?"":`<span>${esc(lab)}</span>`}`}</button>`}
-function renderProj(){view="proj";const t=TPL[P.tid];$("#dock").hidden=false;document.body.classList.toggle("hz",HZ());
+function renderProj(){view="proj";document.body.classList.remove("atgate");const t=TPL[P.tid];$("#dock").hidden=false;document.body.classList.toggle("hz",HZ());
   const n=P.shots.length,done=P.shots.filter(s=>s.cells.every(c=>c.has)).length,S=segs(P);
-  $("#view").innerHTML=`<button class="back" id="backHome">→ כל התבניות</button>
+  $("#view").innerHTML=`<button class="back" id="backHome">→ חזרה</button>
     <div class="phead"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.tag)} · ${n} שוטים · סרטון של ${mmss(projDur(P))}${t.temp?" · תבנית זמנית":""}</div><div class="seg raproj" style="margin-top:10px"><button data-ra="v" class="${HZ()?"":"on"}">▯ לאורך · אינסטגרם</button><button data-ra="h" class="${HZ()?"on":""}">▭ לרוחב · יוטיוב</button></div><div class="tinfo">${P.info?`<span><b>${esc(tripName(P))}</b>${P.info.date?" · "+fmtDate(P.info.date):""}</span><button class="linkbtn" id="tripEdit">✎ שינוי</button>`:`<button class="linkbtn" id="tripEdit">שמירת הטיול: קבוצה, תאריך ויעד</button>`}</div><div class="prog"><i style="width:${done/n*100}%"></i></div>
     <div class="small" style="margin-top:6px">צולמו ${done} מתוך ${n}. אפשר לצלם בכל סדר. לוחצים על המסגרת כדי לצלם.</div></div>
     ${localStorage.getItem("triplab.privacyOk")?"":`<div class="note warm"><button class="x" id="privOk">הבנתי</button><b>לפני שמצלמים אנשים:</b> נוף, גב וידיים כברירת מחדל. פנים רק באישור, וילדים רק באישור של ההורים.</div>`}
@@ -752,7 +837,7 @@ function renderProj(){view="proj";const t=TPL[P.tid];$("#dock").hidden=false;doc
   const ld=$("#logoDel");if(ld)ld.onclick=async()=>{await delClip("logo");Player.logo=null;renderProj()};
   $("#backHome").onclick=()=>leaveProj(renderHome);
   $("#tripEdit").onclick=()=>tripSheet(false,renderProj);
-  const td=$("#tripDel");if(td)td.onclick=()=>ask("למחוק את הטיול?","כל הצילומים והכותרות של הטיול הזה יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of P.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);delete PR[P.pid];saveAll();renderHome()});
+  const td=$("#tripDel");if(td)td.onclick=()=>ask("למחוק את הטיול?","כל הצילומים והכותרות של הטיול הזה יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of P.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+P.pid);delete PR[P.pid];saveAll();renderHome()});
   const po=$("#privOk");if(po)po.onclick=()=>{try{localStorage.setItem("triplab.privacyOk","1")}catch(e){}po.parentNode.remove()};
   document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{const si=+b.dataset.si;if(SD(si).map){toast("המפה מוכנה. משנים את השמות מתחת לה.");return}cellSheet(si,+b.dataset.ci)});
   document.querySelectorAll("[data-map]").forEach(inp=>{inp.oninput=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.map[inp.dataset.f]=inp.value;saveAll()};inp.onchange=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.thumb=mapThumb(c.map);saveAll();renderProj()}});
@@ -769,7 +854,7 @@ function renderProj(){view="proj";const t=TPL[P.tid];$("#dock").hidden=false;doc
 /* asked when leaving a trip that has real shots and no details yet (and from "שמירת הטיול") */
 let tripAsked=new Set();
 function leaveProj(then){if(P&&!P.info&&realShots(P)&&!tripAsked.has(P.pid)){tripSheet(true,then);return}then()}
-function tripSheet(leaving,then){const p=P,i=p.info||{},today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function tripSheet(leaving,then,tp){const p=tp||P,i=p.info||{},today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   $("#sheetBox").innerHTML=`<h2>${leaving?"לשמור את הטיול?":"פרטי הטיול"}</h2><p>${leaving?"הצילומים כבר שמורים בטלפון. כדי למצוא את הטיול אחר כך, כתבו מי הקבוצה ולאן יצאתם.":"כך הטיול נשמר ב\"הטיולים שלי\", ואפשר לחזור אליו."}</p>
     <label class="cap"><span>הקבוצה</span><input id="tiG" value="${esc(i.group||"")}" maxlength="40" placeholder="למשל: משפחת כהן"></label>
     <label class="cap"><span>תאריך</span><input id="tiD" type="date" value="${esc(i.date||today)}"></label>
@@ -804,7 +889,7 @@ async function loadLogo(){const b=await getClip("logo");if(!b){Player.logo=null;
 function demoThumb(seed){const c=document.createElement("canvas");c.width=90;c.height=160;drawDemo(c.getContext("2d"),0,0,90,160,seed,0);return c.toDataURL("image/jpeg",.7)}
 function openTpl(tid){P=proj(tid);saveAll();renderProj();scrollTo(0,0);rememberSpot()}
 function openProj(pid){if(!PR[pid])return renderHome();P=fix(PR[pid]);renderProj();scrollTo(0,0);rememberSpot()}
-$("#view").addEventListener("click",e=>{const b=e.target.closest(".tcard");if(b)openTpl(b.dataset.t);const tr=e.target.closest(".trip");if(tr)openProj(tr.dataset.pid)});
+$("#view").addEventListener("click",e=>{const b=e.target.closest(".tcard");if(b)openTpl(b.dataset.t);});
 $("#brandBtn").onclick=()=>{Player.stop();if(view==="proj")leaveProj(renderHome);else renderHome()};
 
 /* ============ CAMERA ============ */
@@ -912,12 +997,17 @@ function stillPreview(){if(Player.run)return;const S=segs(P);if(!S.length)return
 $("#fontSeg").onclick=async e=>{const b=e.target.closest("button");if(!b)return;P.font=b.dataset.v;saveAll();syncOpts();await fontsReady;stillPreview()};
 $("#styleSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.tstyle=b.dataset.v;saveAll();syncOpts();stillPreview()};
 $("#lvSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.sfxLv=b.dataset.v;saveAll();syncOpts();const f=P.shots.find(x=>x.sfx);if(f)previewSfx(f.sfx)};
-function syncOpts(){document.querySelectorAll("#lvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.sfxLv||"mid")));document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.font||"frank")));
-  document.querySelectorAll("#styleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.tstyle||"clean")));document.querySelectorAll("#musSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.music||"none")));
+function syncOpts(){document.querySelectorAll("#lvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.sfxLv||"mid")));document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===FONT()));
+  document.querySelectorAll("#styleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.tstyle||"clean")));musButtons();document.querySelectorAll("#musSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.music||"none")));
   document.querySelectorAll("#qSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.q||"sd")));document.querySelectorAll("#raSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(HZ()?"h":"v")));$("#fieldChk").checked=P.field!==false;$("#exportBtn").textContent=HZ()?"ייצוא סרטון ליוטיוב":"ייצוא סרטון לאינסטגרם"}
 $("#playBtn").onclick=()=>{unlockAudio();openPlay()};
-$("#playClose").onclick=()=>{Player.stop();$("#play").hidden=true;document.body.style.overflow=""};
-$("#musSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.music=b.dataset.v;saveAll();syncOpts()};
+$("#playClose").onclick=()=>{Player.stop();if(prevA){prevA.pause();prevA=null}$("#play").hidden=true;document.body.style.overflow=""};
+function musButtons(){$("#musSeg").innerHTML=[["none","בלי"],...Object.entries(TRACKS).map(([k,t])=>[k,"♪ "+t.n]),["open","אוויר פתוח"],["morning","בוקר שקט"],["mine",P&&P.music==="mine"&&P.mineName?"📱 "+P.mineName.replace(/\.[^.]+$/,"").slice(0,16):"📱 מהטלפון"]].map(([v,n])=>`<button data-v="${v}">${esc(n)}</button>`).join("")}
+$("#musSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;
+  if(v==="mine"&&(P.music==="mine"||!P.mineName)){const f=$("#musFile");f.value="";f.click();return}
+  P.music=v;saveAll();syncOpts();previewMusic(v)};
+$("#musFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f||!P)return;
+  await putClip("mus-"+P.pid,f);musAB.delete("mine");P.music="mine";P.mineName=f.name;saveAll();syncOpts();toast("השיר נשמר לטיול הזה. באינסטגרם שיר מוכר יכול להיחסם: אם כן, מוסיפים אותו שם.",6000);previewMusic("mine")};
 function sizeScreen(){const h=HZ();if(scr.width!==(h?1280:720)){scr.width=h?1280:720;scr.height=h?720:1280}document.body.classList.toggle("hz",h);fitScreen()}
 /* the preview fills the free space between the top bar and the options strip */
 function fitScreen(){const st=$("#pstage"),w=$("#pwrap");if(!st||$("#play").hidden)return;const r=h=>h?16/9:9/16,a=r(HZ());
@@ -1002,10 +1092,10 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.4 · ${APP_DATE}</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.5 · ${APP_DATE}</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
-    <p><b>מוזיקה:</b> שתי המנגינות נכתבו בתוך האפליקציה ואין עליהן זכויות של אחרים. שיר מוכר מוסיפים בתוך אינסטגרם.</p>
+    <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
     <p class="small">גרסה ${VERSION} · ${APP_DATE}<br><span dir="ltr">© 2026 G.Z aLAB</span></p>`);return}
 });
 function checkUpdate(){
