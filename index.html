@@ -40,7 +40,7 @@ input{font:inherit}
 main{max-width:640px;margin:0 auto;padding:16px 16px calc(var(--sb) + 110px)}
 h1,h2,h3{margin:0;font-weight:700}
 .hero{padding:18px 4px 8px}
-.hero h1{font-synthesis:none;font-family:var(--serif);font-size:32px;line-height:1.15;font-weight:900}
+.hero h1{font-synthesis:none;font-family:var(--serif);font-size:clamp(19px,6.4vw,32px);line-height:1.15;font-weight:900;white-space:nowrap}
 .hero h1 em{font-style:normal;color:var(--sun)}
 .hero p{color:var(--dim);margin:10px 0 0}
 .tcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
@@ -188,9 +188,41 @@ h1,h2,h3{margin:0;font-weight:700}
 .toast{position:fixed;bottom:calc(var(--sb) + 96px);left:50%;transform:translate(-50%,20px);background:#2b322d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:all .25s;z-index:90;max-width:88vw;text-align:center;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 h1,h2,h3,.brand,.shot .num,.cap input{font-synthesis:none}
+/* splash (like TRAILER LAB) */
+.splash{position:fixed;inset:0;z-index:200;background:radial-gradient(60% 45% at 50% 45%,#2b2412 0%,#0b0d0b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;cursor:pointer;transition:opacity .5s}
+.splash.out{opacity:0;pointer-events:none}
+.splash::before,.splash::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000}
+.splash::before{top:0;border-bottom:1px solid rgba(233,183,104,.4)}.splash::after{bottom:0;border-top:1px solid rgba(233,183,104,.4)}
+.splash .lockup{display:flex;flex-direction:column;align-items:flex-end;direction:ltr;position:relative}
+.splash .mark{font-family:var(--serif);font-size:clamp(56px,16vw,140px);letter-spacing:.06em;line-height:1;direction:ltr;color:var(--text);text-shadow:0 0 34px rgba(233,183,104,.35);animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.splash .mark b{font-weight:400;color:var(--sun)}
+.splash .soon{font-family:var(--serif);font-size:clamp(17px,4.4vw,28px);line-height:1;letter-spacing:.12em;color:#16130b;background:linear-gradient(180deg,#f3c57d,#dda14c);padding:.28em .6em .32em;border-radius:4px;margin-top:.35em;margin-right:.1em;box-shadow:0 0 26px rgba(233,183,104,.28);animation:fade .8s .9s both}
+.splash .tagline{font-family:var(--serif);font-size:clamp(19px,5.2vw,30px);color:var(--text);text-align:center;margin-top:18px;white-space:nowrap;position:relative;animation:fade .9s 1.4s both}
+.splash .tagline em{font-style:normal;color:var(--sun)}
+.splash .copy{font-size:11.5px;color:var(--faint);letter-spacing:.04em;text-align:center;position:relative;animation:fade .8s 1.5s both}
+.splash .copy span{direction:ltr;display:inline-block;letter-spacing:.12em}
+@keyframes rise{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* my trips */
+.trips{margin:8px 0 18px}
+.trips h2{font-family:var(--serif);font-size:20px;margin:0 4px 8px}
+.trip{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:var(--text)}
+.trip img,.trip .ph{flex:none;width:44px;height:58px;border-radius:8px;object-fit:cover;background:var(--panel2)}
+.trip .tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.trip b{font-family:var(--serif);font-size:17px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip small{color:var(--dim);font-size:13px}
+.trip .pr{color:var(--sun);font-size:12.5px}
+.tinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;color:var(--dim);font-size:14px}
+.tinfo b{color:var(--text);font-weight:500}
+.sheet input[type=date]{color-scheme:dark}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-label="Trip Lab">
+  <div class="lockup"><div class="mark">TRIP<b>LAB</b></div><div class="soon">LET&#39;S REEL</div></div>
+  <div class="tagline">מצלמים בשטח, <em>יוצאים עם סרטון</em></div>
+  <div class="copy">© כל הזכויות שמורות · <span>G.Z aLAB</span></div>
+</div>
 <header class="top">
   <button class="brand" id="brandBtn" aria-label="מסך הבית"><i></i><span class="bw"><span>TRIP<b>LAB</b></span><small>LET&#39;S REEL</small></span></button>
   <button class="tbtn" id="menuBtn" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>תפריט</button>
@@ -254,7 +286,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-x,3);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const VERSION="0.3.1",APP_DATE="6/12/2026";
+const VERSION="0.4",APP_DATE="6/12/2026";
 const APP_URL=location.origin+location.pathname;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IOS_SAFARI=IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
@@ -372,8 +404,14 @@ let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){PR={}}
 let P=null;
 function saveAll(){try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור בטלפון.")}}
 function newProj(tid){const t=TPL[tid],st=Date.now().toString(36);
-  return{tid,shots:t.shots.map((sh,i)=>({def:i,cap:sh.cap||"",cells:LAY[sh.lay].map((_,ci)=>({id:`${tid}-${i}-${ci}-${st}`,has:false}))})),end:[...t.end],music:"none",field:true,q:"sd"}}
-function proj(tid){if(!PR[tid])PR[tid]=newProj(tid);PR[tid].shots.forEach((s,i)=>{if(s.def==null)s.def=i});return PR[tid]}
+  return{pid:tid+"-"+st,at:Date.now(),tid,shots:t.shots.map((sh,i)=>({def:i,cap:sh.cap||"",cells:LAY[sh.lay].map((_,ci)=>({id:`${tid}-${i}-${ci}-${st}`,has:false}))})),end:[...t.end],music:"none",field:true,q:"sd"}}
+/* a trip = one project. A template keeps one unnamed draft; once the trip gets a group, date and place it is saved under "הטיולים שלי" */
+const draftOf=tid=>Object.values(PR).find(p=>p.tid===tid&&!p.info);
+const realShots=p=>p.shots.reduce((a,s)=>a+s.cells.filter(c=>c.has&&c.kind!=="demo"&&c.kind!=="map").length,0);
+const tripName=p=>p.info?[p.info.group,p.info.dest].filter(Boolean).join(" · ")||TPL[p.tid].name:TPL[p.tid].name;
+const fmtDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?`${+m[3]}/${+m[2]}/${m[1]}`:""};
+function proj(tid){let p=draftOf(tid);if(!p){p=newProj(tid);PR[p.pid]=p}return fix(p)}
+function fix(p){p.shots.forEach((s,i)=>{if(s.def==null)s.def=i});return p}
 const IDB={db:null,
   open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{const r=indexedDB.open("triplab",1);r.onupgradeneeded=()=>r.result.createObjectStore("clips");r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)})},
   async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("clips",mode);const r=fn(t.objectStore("clips"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
@@ -658,9 +696,12 @@ oneday:`<rect width="100" height="125" fill="url(#g)"/><path d="M12 66 A38 38 0 
 function miniFrame(t){const c=t.color;
   return `<div class="mini"><svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="g-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}55"/></linearGradient></defs>${(MINI[t.id]||MINI.during).replaceAll("url(#g)",`url(#g-${t.id})`)}</svg></div>`}
 function renderHome(){view="home";P=null;$("#dock").hidden=true;document.body.classList.remove("hz");setTimeout(rememberSpot,0);
-  $("#view").innerHTML=`<section class="hero"><h1>מצלמים בשטח.<br><em>יוצאים עם סרטון.</em></h1>
+  const trips=Object.values(PR).filter(p=>p.info).sort((a,b)=>(b.info.date||"").localeCompare(a.info.date||"")||(b.at||0)-(a.at||0));
+  $("#view").innerHTML=`<section class="hero"><h1>מצלמים בשטח, <em>יוצאים עם סרטון</em></h1>
     <p>בוחרים תבנית, מצלמים כל שוט עד 5 שניות לפי הרשימה, ומקבלים סרטון אנכי לאינסטגרם, 20–30 שניות. בלי לערוך בבית.</p></section>
-    <div class="tcards">${TEMPLATES.map(t=>{const p=PR[t.id],n=p?p.shots.length:t.shots.length,done=p?p.shots.filter(s=>s.cells.every(c=>c.has)).length:0;
+    ${trips.length?`<section class="trips"><h2>הטיולים שלי</h2>${trips.map(p=>{const th=(p.shots.flatMap(s=>s.cells).find(c=>c.has&&c.thumb)||{}).thumb,n=p.shots.length,done=p.shots.filter(s=>s.cells.every(c=>c.has)).length;
+      return `<button class="trip" data-pid="${esc(p.pid)}">${th?`<img src="${th}" alt="">`:'<span class="ph"></span>'}<span class="tx"><b>${esc(tripName(p))}</b><small>${esc([fmtDate(p.info.date),TPL[p.tid].name].filter(Boolean).join(" · "))}</small><span class="pr">צולמו ${done} מתוך ${n}</span></span></button>`}).join("")}</section><h2 style="font-family:var(--serif);font-size:20px;margin:0 4px 8px">טיול חדש: בוחרים תבנית</h2>`:""}
+    <div class="tcards">${TEMPLATES.map(t=>{const p=draftOf(t.id),n=p?p.shots.length:t.shots.length,done=p?p.shots.filter(s=>s.cells.every(c=>c.has)).length:0;
       return `<button class="tcard" data-t="${t.id}">${miniFrame(t)}<div class="tx"><h2>${esc(t.name)}${t.temp?'<span class="badge">זמנית</span>':""}</h2><span class="tag">${esc(t.tag)}</span><p>${esc(t.desc)}</p>
       <div class="meta"><span>${n} שוטים · ${mmss(p?projDur(p):tplDur(t))}</span>${done?`<b>צולמו ${done} מתוך ${n}</b>`:""}</div></div></button>`}).join("")}</div>
     <div class="note warm"><b>מצלמים אנשים?</b> התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק אחרי שביקשתם רשות.</div>
@@ -672,7 +713,7 @@ function cellBtn(t,si,ci,c,lay){const r=LAYOF(lay)[ci];const st=`left:${r[0]*100
 function renderProj(){view="proj";const t=TPL[P.tid];$("#dock").hidden=false;document.body.classList.toggle("hz",HZ());
   const n=P.shots.length,done=P.shots.filter(s=>s.cells.every(c=>c.has)).length,S=segs(P);
   $("#view").innerHTML=`<button class="back" id="backHome">→ כל התבניות</button>
-    <div class="phead"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.tag)} · ${n} שוטים · סרטון של ${mmss(projDur(P))}${t.temp?" · תבנית זמנית":""}</div><div class="seg raproj" style="margin-top:10px"><button data-ra="v" class="${HZ()?"":"on"}">▯ לאורך · אינסטגרם</button><button data-ra="h" class="${HZ()?"on":""}">▭ לרוחב · יוטיוב</button></div><div class="prog"><i style="width:${done/n*100}%"></i></div>
+    <div class="phead"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.tag)} · ${n} שוטים · סרטון של ${mmss(projDur(P))}${t.temp?" · תבנית זמנית":""}</div><div class="seg raproj" style="margin-top:10px"><button data-ra="v" class="${HZ()?"":"on"}">▯ לאורך · אינסטגרם</button><button data-ra="h" class="${HZ()?"on":""}">▭ לרוחב · יוטיוב</button></div><div class="tinfo">${P.info?`<span><b>${esc(tripName(P))}</b>${P.info.date?" · "+fmtDate(P.info.date):""}</span><button class="linkbtn" id="tripEdit">✎ שינוי</button>`:`<button class="linkbtn" id="tripEdit">שמירת הטיול: קבוצה, תאריך ויעד</button>`}</div><div class="prog"><i style="width:${done/n*100}%"></i></div>
     <div class="small" style="margin-top:6px">צולמו ${done} מתוך ${n}. אפשר לצלם בכל סדר. לוחצים על המסגרת כדי לצלם.</div></div>
     ${localStorage.getItem("triplab.privacyOk")?"":`<div class="note warm"><button class="x" id="privOk">הבנתי</button><b>לפני שמצלמים אנשים:</b> נוף, גב וידיים כברירת מחדל. פנים רק באישור, וילדים רק באישור של ההורים.</div>`}
     ${P.shots.map((ps,i)=>{const sh=SD(i);return `<article class="shot${sh.extra?" extra":""}"><div><span class="num">${String(i+1).padStart(2,"0")}${sh.extra?" · נוסף":""}</span><h3>${esc(sh.name)}</h3><div class="lay">${sh.tl?"טיימלאפס":sh.selfie?"סלפי עם קול":sh.talk?"מדברים, עם קול":LAYNAME[sh.lay]} · ${VOICE(sh)?(ps.cells[0].has?shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון":"עד 8 שנ׳ בסרטון"):sh.d+" שנ׳ בסרטון"}</div>
@@ -690,11 +731,13 @@ function renderProj(){view="proj";const t=TPL[P.tid];$("#dock").hidden=false;doc
       <div class="logorow">${Player.logo?`<img src="${Player.logo.src}" alt="הלוגו">`:""}<div><b>הלוגו</b><div class="small">מופיע בסוף, ליד האתר. לכל התבניות.</div></div>
         <button class="btn" id="logoBtn">${Player.logo?"החלפה":"העלאת לוגו"}</button>${Player.logo?'<button class="btn ghost" id="logoDel">הסרה</button>':""}</div></section>
     <div class="note"><b>רוצים לראות איך זה ייראה לפני שמצלמים?</b><br>${P.shots.some(s=>s.cells.some(c=>c.kind==="demo"))?`<button class="linkbtn" id="demoOff">מחיקת הדוגמאות</button>`:`<button class="linkbtn" id="demoOn">מילוי השוטים החסרים בציורי דוגמה</button>`}
-      · <button class="linkbtn" id="resetProj">התחלה מחדש</button></div>`;
+      · <button class="linkbtn" id="resetProj">התחלה מחדש</button>${P.info?' · <button class="linkbtn" id="tripDel">מחיקת הטיול</button>':""}</div>`;
   $("#playBtn").disabled=!S.length;
   $("#logoBtn").onclick=()=>{const f=$("#logoFile");f.value="";f.click()};
   const ld=$("#logoDel");if(ld)ld.onclick=async()=>{await delClip("logo");Player.logo=null;renderProj()};
-  $("#backHome").onclick=renderHome;
+  $("#backHome").onclick=()=>leaveProj(renderHome);
+  $("#tripEdit").onclick=()=>tripSheet(false,renderProj);
+  const td=$("#tripDel");if(td)td.onclick=()=>ask("למחוק את הטיול?","כל הצילומים והכותרות של הטיול הזה יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of P.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);delete PR[P.pid];saveAll();renderHome()});
   const po=$("#privOk");if(po)po.onclick=()=>{try{localStorage.setItem("triplab.privacyOk","1")}catch(e){}po.parentNode.remove()};
   document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{const si=+b.dataset.si;if(SD(si).map){toast("המפה מוכנה. משנים את השמות מתחת לה.");return}cellSheet(si,+b.dataset.ci)});
   document.querySelectorAll("[data-map]").forEach(inp=>{inp.oninput=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.map[inp.dataset.f]=inp.value;saveAll()};inp.onchange=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.thumb=mapThumb(c.map);saveAll();renderProj()}});
@@ -707,7 +750,21 @@ function renderProj(){view="proj";const t=TPL[P.tid];$("#dock").hidden=false;doc
   document.querySelectorAll("[data-end]").forEach(inp=>inp.oninput=()=>{P.end[+inp.dataset.end]=inp.value;saveAll()});
   const dOn=$("#demoOn");if(dOn)dOn.onclick=()=>{P.shots.forEach((s,i)=>s.cells.forEach((c,ci)=>{if(!c.has)Object.assign(c,{has:true,kind:"demo",seed:i*3+ci,dur:5,thumb:demoThumb(i*3+ci)})}));saveAll();renderProj();toast("השוטים החסרים מולאו בציורים. עכשיו ▶ צפייה וייצוא.")};
   const dOff=$("#demoOff");if(dOff)dOff.onclick=()=>{P.shots.forEach(s=>s.cells.forEach(c=>{if(c.kind==="demo")Object.assign(c,{has:false,kind:null,thumb:null})}));saveAll();renderProj()};
-  $("#resetProj").onclick=()=>ask("להתחיל את התבנית מחדש?","כל השוטים והכותרות של התבנית הזו יימחקו מהטלפון.","מחיקה והתחלה מחדש",async()=>{for(const s of P.shots)for(const c of s.cells)await delClip(c.id);PR[P.tid]=newProj(P.tid);P=PR[P.tid];saveAll();renderProj()})}
+  $("#resetProj").onclick=()=>ask("להתחיל את התבנית מחדש?","כל השוטים והכותרות של התבנית הזו יימחקו מהטלפון.","מחיקה והתחלה מחדש",async()=>{for(const s of P.shots)for(const c of s.cells)await delClip(c.id);const np=newProj(P.tid);np.pid=P.pid;if(P.info)np.info=P.info;PR[P.pid]=np;P=np;saveAll();renderProj()})}
+/* asked when leaving a trip that has real shots and no details yet (and from "שמירת הטיול") */
+let tripAsked=new Set();
+function leaveProj(then){if(P&&!P.info&&realShots(P)&&!tripAsked.has(P.pid)){tripSheet(true,then);return}then()}
+function tripSheet(leaving,then){const p=P,i=p.info||{},today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $("#sheetBox").innerHTML=`<h2>${leaving?"לשמור את הטיול?":"פרטי הטיול"}</h2><p>${leaving?"הצילומים כבר שמורים בטלפון. כדי למצוא את הטיול אחר כך, כתבו מי הקבוצה ולאן יצאתם.":"כך הטיול נשמר ב\"הטיולים שלי\", ואפשר לחזור אליו."}</p>
+    <label class="cap"><span>הקבוצה</span><input id="tiG" value="${esc(i.group||"")}" maxlength="40" placeholder="למשל: משפחת כהן"></label>
+    <label class="cap"><span>תאריך</span><input id="tiD" type="date" value="${esc(i.date||today)}"></label>
+    <label class="cap"><span>יעד / נושא</span><input id="tiP" value="${esc(i.dest||"")}" maxlength="40" placeholder="למשל: נחל עמוד"></label>
+    <div class="pick"><button class="btn pri" id="tiOk">שמירה</button><button class="btn ghost" id="tiNo">${leaving?"אחר כך":"ביטול"}</button></div>`;
+  $("#sheet").hidden=false;
+  $("#tiOk").onclick=()=>{const g=$("#tiG").value.trim(),d=$("#tiD").value,pl=$("#tiP").value.trim();
+    if(!g&&!pl){toast("כתבו לפחות את הקבוצה או את היעד");return}
+    p.info={group:g,date:d,dest:pl};p.at=Date.now();saveAll();$("#sheet").hidden=true;toast("הטיול נשמר ב\"הטיולים שלי\" ✓");then()};
+  $("#tiNo").onclick=()=>{$("#sheet").hidden=true;if(leaving){tripAsked.add(p.pid);then()}}}
 function partLabel(sh,ci){return sh.lay==="full"?"":PN(sh.lay,ci)+", "+sh.cells[ci][0]}
 function cellSheet(si,ci){const sh=SD(si),c=P.shots[si].cells[ci];
   $("#sheetBox").innerHTML=`<h2>${esc(sh.name)}</h2>${sh.lay==="full"?"":`<p><b>${esc(partLabel(sh,ci))}</b></p>`}<p>${c.has?"כבר יש כאן צילום. אפשר להחליף אותו.":"איך להכניס את השוט?"}</p>
@@ -731,8 +788,9 @@ function addShotSheet(){$("#sheetBox").innerHTML=`<h2>הוספת שוט</h2>
 async function loadLogo(){const b=await getClip("logo");if(!b){Player.logo=null;return}try{Player.logo=await loadImg(URL.createObjectURL(b))}catch(e){Player.logo=null}}
 function demoThumb(seed){const c=document.createElement("canvas");c.width=90;c.height=160;drawDemo(c.getContext("2d"),0,0,90,160,seed,0);return c.toDataURL("image/jpeg",.7)}
 function openTpl(tid){P=proj(tid);saveAll();renderProj();scrollTo(0,0);rememberSpot()}
-$("#view").addEventListener("click",e=>{const b=e.target.closest(".tcard");if(b)openTpl(b.dataset.t)});
-$("#brandBtn").onclick=()=>{Player.stop();renderHome()};
+function openProj(pid){if(!PR[pid])return renderHome();P=fix(PR[pid]);renderProj();scrollTo(0,0);rememberSpot()}
+$("#view").addEventListener("click",e=>{const b=e.target.closest(".tcard");if(b)openTpl(b.dataset.t);const tr=e.target.closest(".trip");if(tr)openProj(tr.dataset.pid)});
+$("#brandBtn").onclick=()=>{Player.stop();if(view==="proj")leaveProj(renderHome);else renderHome()};
 
 /* ============ CAMERA ============ */
 const Cam={si:0,ci:0,stream:null,facing:"environment",rec:null,take:null,audio:true,
@@ -786,7 +844,7 @@ const Cam={si:0,ci:0,stream:null,facing:"environment",rec:null,take:null,audio:t
     await putClip(c.id,tk.blob);Object.assign(c,{has:true,kind:tk.kind,dur:tk.dur||5,thumb:tk.thumb});delete c.seed;
     const pv=Player.vids.get(c.id);if(pv)delete pv.dataset.u;Player.imgs.delete(c.id);saveAll();this.clearReview();this.take=null;
     const sh=SD(this.si),next=P.shots[this.si].cells.findIndex(x=>!x.has);
-    if(sh.lay!=="full"&&next>=0&&!this.gallery){toast("עכשיו החלק הבא של המסך המפוצל");this.stopStream();await this.open(this.si,next)}else{this.close();toast("נשמר ✓")}},
+    if(sh.lay!=="full"&&next>=0&&!this.gallery){toast("עכשיו החלק הבא של המסך המפוצל");this.stopStream();await this.open(this.si,next)}else{this.close();toast(!P.info&&realShots(P)===1?"נשמר ✓ הצילומים נשמרים בטלפון גם אם יוצאים":"נשמר ✓")}},
   redo(){this.clearReview();this.take=null;if(this.gallery){const si=this.si,ci=this.ci;this.close();GAL={si,ci};const f=$("#file");f.value="";f.click();return}this.mode("shoot");if(!this.stream)this.start()}
 };
 $("#shutter").onclick=()=>Cam.record();
@@ -829,7 +887,7 @@ addEventListener("resize",()=>{if(!$("#cam").hidden)Cam.rot();if(!$("#cam").hidd
 /* ============ PLAYER + EXPORT UI ============ */
 const scr=$("#screen");
 function openPlay(){const S=segs(P);if(!S.length){toast("עוד אין שוטים. מצלמים לפחות אחד.");return}sizeScreen();
-  $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=TPL[P.tid].name;$("#playDur").textContent=mmss(totalOf(S));syncOpts();
+  $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=tripName(P);$("#playDur").textContent=mmss(totalOf(S));syncOpts();
   $("#bigPlay").hidden=false;$("#pbarI").style.width="0";
   (async()=>{await fontsReady;await Player.prep(S);drawFrame(scr.getContext("2d"),scr.width,scr.height,S,Math.min(1.6,totalOf(S)/2))})()}
 $("#logoFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;await putClip("logo",f);await loadLogo();if(!Player.logo){toast("הקובץ הזה לא נפתח כתמונה. נסו PNG או JPG.");return}toast("הלוגו נשמר. הוא יופיע בסוף, ליד האתר.");if(P)renderProj()};
@@ -873,7 +931,7 @@ $("#exportBtn").onclick=async()=>{unlockAudio();
   let blob=r.blob,dur=T,phone=false;
   if(blob.type.includes("mp4"))try{const m=await tidyMp4(blob,Uint8Array.from(atob(jpg.split(",")[1]),c=>c.charCodeAt(0)));if(m){blob=m.blob;dur=m.dur;phone=m.phone}else phone=true}catch(e){console.error("tidyMp4",e);phone=true}
   const ext=blob.type.includes("mp4")?"mp4":"webm",d=new Date(),stamp=`${d.getDate()}-${d.getMonth()+1}`;
-  last={blob,name:`${TPL[P.tid].name} ${stamp}.${ext}`,ext,dur,phone,w:q.w,h:q.h,cover:jpg};
+  last={blob,name:`${tripName(P).replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()} ${stamp}.${ext}`,ext,dur,phone,w:q.w,h:q.h,cover:jpg};
   busy(false);openDone()};
 function openDone(){if(!last)return;const v=$("#doneVideo");if(v.src)URL.revokeObjectURL(v.src);v.poster=last.cover;v.src=URL.createObjectURL(last.blob);
   $("#doneInfo").textContent=[mmss(last.dur),last.w+"×"+last.h,(last.blob.size/1048576).toFixed(1)+" MB",last.ext.toUpperCase()].join(" · ");
@@ -918,13 +976,13 @@ function installSheet(){const here=isInstalled(),other=[`פותחים את הק�
     :IS_ANDROID?["לוחצים על <b>שלוש הנקודות ⋮</b> למעלה ב-Chrome.","בוחרים <b>\"התקנת האפליקציה\"</b> או <b>\"הוספה למסך הבית\"</b>.","לוחצים <b>\"התקנה\"</b>."]:other;
   info("האייקון במסך הבית",`<img class="appicon" src="icons/icon-192.png" alt=""><p style="text-align:center">${here?"האייקון כבר במכשיר הזה. ככה מוסיפים אותו למכשיר נוסף:":"ככה האפליקציה נפתחת מהאייקון, על כל המסך, כמו כל אפליקציה."}</p><ol class="steps">${steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join("")}</ol>`)}
 $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-go]");if(!b)return;const go=b.dataset.go;menu(false);
-  if(go==="home"){Player.stop();renderHome();return}
+  if(go==="home"){Player.stop();if(view==="proj")leaveProj(renderHome);else renderHome();return}
   if(go==="add"){if(view==="proj"&&P){addShotSheet();return}toast("קודם פותחים תבנית, ואז מוסיפים לה שוט.");return}
   if(go==="update"){checkUpdate();return}
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.3.1 · ${APP_DATE}</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.4 · ${APP_DATE}</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
     <p><b>מוזיקה:</b> שתי המנגינות נכתבו בתוך האפליקציה ואין עליהן זכויות של אחרים. שיר מוכר מוסיפים בתוך אינסטגרם.</p>
@@ -946,19 +1004,22 @@ if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))addEventL
 /* ---- resume where we stopped: the screen, the scroll, the shot ---- */
 const SPOT="triplab.spot";
 function rememberSpot(){try{const play=!$("#play").hidden,cam=!$("#cam").hidden;
-  localStorage.setItem(SPOT,JSON.stringify({v:P?(play?"play":"proj"):"home",tid:P?P.tid:null,y:Math.round(scrollY),si:cam?Cam.si:null,at:Date.now()}))}catch(e){}}
+  localStorage.setItem(SPOT,JSON.stringify({v:P?(play?"play":"proj"):"home",pid:P?P.pid:null,tid:P?P.tid:null,y:Math.round(scrollY),si:cam?Cam.si:null,at:Date.now()}))}catch(e){}}
 let spotT=0;addEventListener("scroll",()=>{clearTimeout(spotT);spotT=setTimeout(rememberSpot,400)},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberSpot()});addEventListener("pagehide",rememberSpot);
 function restoreSpot(){let sp=null;try{sp=JSON.parse(localStorage.getItem(SPOT)||"null")}catch(e){}
-  if(!sp||!sp.tid||!TPL[sp.tid]||sp.v==="home"){renderHome();return}
-  openTpl(sp.tid);
+  const pid=sp&&(sp.pid||sp.tid);
+  if(!sp||sp.v==="home"||!PR[pid]){renderHome();return}
+  openProj(pid);
   requestAnimationFrame(()=>{const arts=document.querySelectorAll("article.shot");
     if(sp.si!=null&&arts[sp.si]){arts[sp.si].scrollIntoView({block:"center"});toast("חזרתם לשוט "+(sp.si+1)+". לוחצים על המסגרת כדי להמשיך לצלם.",4000)}
     else scrollTo(0,sp.y||0);
     if(sp.v==="play")openPlay()})}
 
 /* ============ START ============ */
-(async()=>{for(const tid in PR){if(!TPL[tid]){delete PR[tid];continue}for(const s of PR[tid].shots)for(const c of s.cells)if(c.has&&c.kind!=="demo"&&!(await getClip(c.id))){c.has=false;c.thumb=null}}saveAll();await loadLogo();restoreSpot()})();
+function hideSplash(){const s=$("#splash");if(s.classList.contains("out"))return;s.classList.add("out");setTimeout(()=>s.hidden=true,550)}
+$("#splash").onclick=hideSplash;setTimeout(hideSplash,3800);
+(async()=>{for(const k in PR){const p=PR[k];if(!p.pid)p.pid=k;if(!p.tid)p.tid=k;if(!TPL[p.tid]){delete PR[k];continue}if(p.pid!==k){delete PR[k];PR[p.pid]=p}for(const s of p.shots)for(const c of s.cells)if(c.has&&c.kind!=="demo"&&!(await getClip(c.id))){c.has=false;c.thumb=null}}saveAll();await loadLogo();restoreSpot()})();
 </script>
 </body>
 </html>
