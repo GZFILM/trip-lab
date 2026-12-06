@@ -154,6 +154,21 @@ h1,h2,h3{margin:0;font-weight:700}
 .row input[type=checkbox]{width:22px;height:22px;accent-color:var(--sun)}
 .pfoot{max-width:520px;margin:12px auto 0;padding:0 16px calc(var(--sb) + 18px);width:100%;display:grid;gap:8px}
 .pfoot .btn.pri{width:100%}
+/* watch & export: the video takes the screen, the options are one sliding strip at the bottom */
+#play{overflow:hidden}
+#play .ovtop{padding-bottom:4px}
+.pstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px}
+#play .pwrap{margin:0;height:auto;aspect-ratio:auto;flex:none}
+#play .pbar{width:var(--pw,100%);max-width:calc(100% - 16px);margin:6px auto 0}
+#play .opts{max-width:none;margin:8px 0 0;padding:0 12px 2px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#play .opts::-webkit-scrollbar{display:none}
+#play .row{flex:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:8px 10px;scroll-snap-align:start;font-size:13px}
+#play .row>span{font-size:12px}
+#play .seg{flex-wrap:nowrap;justify-content:flex-start}
+#play .seg button{white-space:nowrap}
+#play .pfoot{max-width:560px;margin:8px auto 0;padding:0 12px calc(var(--sb) + 12px)}
+.swipe{font-size:11px;color:var(--faint);text-align:center;margin-top:4px}
+@media (orientation:landscape) and (max-height:520px){#play{display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "stage opts" "bar foot"}#play .ovtop{grid-area:top;padding-top:calc(var(--st) + 4px)}#play .pstage{grid-area:stage}#play .pbar{grid-area:bar;align-self:center}#play .opts{grid-area:opts;flex-direction:column;overflow-x:hidden;overflow-y:auto;margin:0;padding:0 10px 0 4px}#play .row{width:100%}#play .seg{flex-wrap:wrap}#play .swipe{display:none}#play .pfoot{grid-area:foot;margin:6px 0 0;padding:0 10px calc(var(--sb) + 8px) 4px}}
 /* busy + done + sheet */
 .busy{position:fixed;inset:0;z-index:60;background:rgba(5,6,5,.92);display:flex;align-items:center;justify-content:center;padding:24px}
 .busy .box{max-width:360px;width:100%;text-align:center}
@@ -249,18 +264,18 @@ h1,h2,h3,.brand,.shot .num,.cap input{font-synthesis:none}
 <!-- player -->
 <div class="ov" id="play" hidden>
   <div class="ovtop"><button class="ic" id="playClose" aria-label="סגירה">✕</button><div class="ttl"><small id="playEyebrow"></small><b>צפייה וייצוא</b></div><span class="ic" id="playDur" style="font-size:13px;background:none"></span></div>
-  <div class="pwrap"><canvas id="screen" width="720" height="1280"></canvas><button class="bigplay" id="bigPlay"><span>▶</span></button></div>
+  <div class="pstage" id="pstage"><div class="pwrap" id="pwrap"><canvas id="screen" width="720" height="1280"></canvas><button class="bigplay" id="bigPlay"><span>▶</span></button></div></div>
   <div class="pbar"><i id="pbarI"></i></div>
   <div class="opts">
+    <div class="row"><span>צורה</span><div class="seg" id="raSeg"><button data-v="v">לאורך · אינסטגרם</button><button data-v="h">לרוחב · יוטיוב</button></div></div>
+    <div class="row"><span>איכות</span><div class="seg" id="qSeg"><button data-v="sd">רגילה</button><button data-v="hd">גבוהה</button></div></div>
     <div class="row"><span>מוזיקה</span><div class="seg" id="musSeg"><button data-v="none">בלי</button><button data-v="open">אוויר פתוח</button><button data-v="morning">בוקר שקט</button></div></div>
     <div class="row"><span>גופן</span><div class="seg" id="fontSeg"></div></div>
     <div class="row"><span>כותרות</span><div class="seg" id="styleSeg"></div></div>
     <div class="row"><span>עוצמת האפקטים</span><div class="seg" id="lvSeg"><button data-v="low">נמוך</button><button data-v="mid">בינוני</button><button data-v="high">גבוה</button></div></div>
     <label class="row"><span>הקול מהשטח (רוח, מים, צעדים)</span><input type="checkbox" id="fieldChk"></label>
-    <div class="row"><span>צורה</span><div class="seg" id="raSeg"><button data-v="v">לאורך · אינסטגרם</button><button data-v="h">לרוחב · יוטיוב</button></div></div>
-    <div class="row"><span>איכות</span><div class="seg" id="qSeg"><button data-v="sd">רגילה</button><button data-v="hd">גבוהה</button></div></div>
-    <p class="small" style="margin:0 4px">בלי מוזיקה: מוסיפים שיר באינסטגרם, ושם הוא לא נחסם. "אוויר פתוח" ו"בוקר שקט" הן מנגינות מקוריות של האפליקציה.</p>
   </div>
+  <div class="swipe">← גוללים לצדדים לעוד הגדרות →</div>
   <div class="pfoot"><button class="btn pri" id="exportBtn">ייצוא סרטון לאינסטגרם</button></div>
 </div>
 
@@ -887,7 +902,7 @@ addEventListener("resize",()=>{if(!$("#cam").hidden)Cam.rot();if(!$("#cam").hidd
 /* ============ PLAYER + EXPORT UI ============ */
 const scr=$("#screen");
 function openPlay(){const S=segs(P);if(!S.length){toast("עוד אין שוטים. מצלמים לפחות אחד.");return}sizeScreen();
-  $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=tripName(P);$("#playDur").textContent=mmss(totalOf(S));syncOpts();
+  $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=tripName(P);$("#playDur").textContent=mmss(totalOf(S));syncOpts();fitScreen();
   $("#bigPlay").hidden=false;$("#pbarI").style.width="0";
   (async()=>{await fontsReady;await Player.prep(S);drawFrame(scr.getContext("2d"),scr.width,scr.height,S,Math.min(1.6,totalOf(S)/2))})()}
 $("#logoFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;await putClip("logo",f);await loadLogo();if(!Player.logo){toast("הקובץ הזה לא נפתח כתמונה. נסו PNG או JPG.");return}toast("הלוגו נשמר. הוא יופיע בסוף, ליד האתר.");if(P)renderProj()};
@@ -899,11 +914,16 @@ $("#styleSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.tst
 $("#lvSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.sfxLv=b.dataset.v;saveAll();syncOpts();const f=P.shots.find(x=>x.sfx);if(f)previewSfx(f.sfx)};
 function syncOpts(){document.querySelectorAll("#lvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.sfxLv||"mid")));document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.font||"frank")));
   document.querySelectorAll("#styleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.tstyle||"clean")));document.querySelectorAll("#musSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.music||"none")));
-  document.querySelectorAll("#qSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.q||"sd")));document.querySelectorAll("#raSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(HZ()?"h":"v")));$("#fieldChk").checked=P.field!==false}
+  document.querySelectorAll("#qSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.q||"sd")));document.querySelectorAll("#raSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(HZ()?"h":"v")));$("#fieldChk").checked=P.field!==false;$("#exportBtn").textContent=HZ()?"ייצוא סרטון ליוטיוב":"ייצוא סרטון לאינסטגרם"}
 $("#playBtn").onclick=()=>{unlockAudio();openPlay()};
 $("#playClose").onclick=()=>{Player.stop();$("#play").hidden=true;document.body.style.overflow=""};
 $("#musSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.music=b.dataset.v;saveAll();syncOpts()};
-function sizeScreen(){const h=HZ();if(scr.width!==(h?1280:720)){scr.width=h?1280:720;scr.height=h?720:1280}document.body.classList.toggle("hz",h)}
+function sizeScreen(){const h=HZ();if(scr.width!==(h?1280:720)){scr.width=h?1280:720;scr.height=h?720:1280}document.body.classList.toggle("hz",h);fitScreen()}
+/* the preview fills the free space between the top bar and the options strip */
+function fitScreen(){const st=$("#pstage"),w=$("#pwrap");if(!st||$("#play").hidden)return;const r=h=>h?16/9:9/16,a=r(HZ());
+  const W=st.clientWidth-16,H=st.clientHeight;if(W<=0||H<=0)return;let pw=W,ph=W/a;if(ph>H){ph=H;pw=H*a}
+  w.style.width=Math.floor(pw)+"px";w.style.height=Math.floor(ph)+"px";$("#play").style.setProperty("--pw",Math.floor(pw)+"px")}
+addEventListener("resize",fitScreen);
 $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-ra]");if(!b||!P)return;P.ratio=b.dataset.ra;saveAll();renderProj();toast(P.ratio==="h"?"לרוחב: מחזיקים את הטלפון לרוחב בכל השוטים.":"לאורך: מחזיקים את הטלפון לאורך.",3500)});
 $("#raSeg").onclick=e=>{const b=e.target.closest("button");if(!b||Player.run)return;P.ratio=b.dataset.v==="h"?"h":"v";saveAll();syncOpts();sizeScreen();stillPreview();toast(P.ratio==="h"?"לרוחב: מחזיקים את הטלפון לרוחב בכל השוטים.":"לאורך: מחזיקים את הטלפון לאורך.",3500)};
 $("#qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.q=b.dataset.v;saveAll();syncOpts()};
@@ -982,7 +1002,7 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.4 · ${APP_DATE}</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.4 · ${APP_DATE}</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
     <p><b>מוזיקה:</b> שתי המנגינות נכתבו בתוך האפליקציה ואין עליהן זכויות של אחרים. שיר מוכר מוסיפים בתוך אינסטגרם.</p>
