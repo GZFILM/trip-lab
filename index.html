@@ -124,7 +124,8 @@ h1,h2,h3{margin:0;font-weight:700}
 .minimap{position:absolute;top:10px;left:10px;width:46px;aspect-ratio:9/16;display:grid;grid-template-columns:1fr 1fr;gap:2px;z-index:3;background:rgba(0,0,0,.4);padding:2px;border-radius:5px;direction:rtl}
 .minimap i{background:rgba(255,255,255,.25);border-radius:2px}
 .minimap i.on{background:var(--sun)}
-.rotwarn{position:absolute;inset:auto 10px 10px 10px;z-index:4;background:rgba(233,183,104,.95);color:#1b160c;font-weight:800;text-align:center;padding:10px;border-radius:12px;font-size:16px;pointer-events:none}
+.rotwarn{position:absolute;inset:auto 10px 10px 10px;z-index:4;background:rgba(233,183,104,.95);color:#1b160c;font-weight:800;text-align:center;padding:10px;border-radius:12px;font-size:16px}
+.rotwarn button{display:block;margin:6px auto 0;padding:5px 12px;border-radius:99px;background:#1b160c;color:#f3c57d;font-size:13.5px;font-weight:700}
 .hz .frame{height:auto;width:100%;max-width:600px;aspect-ratio:16/9}
 .hz .pwrap{aspect-ratio:16/9;height:auto;width:min(calc(100vw - 32px),calc(58vh*16/9))}
 .hz .done video{aspect-ratio:16/9;height:auto;width:min(calc(100vw - 32px),calc(56vh*16/9))}
@@ -490,13 +491,24 @@ function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onl
 function clipDur(file){return new Promise(res=>{const v=document.createElement("video"),u=URL.createObjectURL(file);let done=false;
   const fin=d=>{if(done)return;done=true;URL.revokeObjectURL(u);v.removeAttribute("src");res(d)};
   v.preload="metadata";v.muted=true;v.playsInline=true;v.onloadedmetadata=()=>fin(isFinite(v.duration)?v.duration:null);v.onerror=()=>fin(null);setTimeout(()=>fin(null),8000);v.src=u})}
-const BLUR=document.createElement("canvas");BLUR.width=24;BLUR.height=24;
+const BLURS=new WeakMap();
+/* fast box blur on a small canvas: 3 passes look like a Gaussian */
+function boxBlur(c,r){const x=c.getContext("2d",{willReadFrequently:true}),W=c.width,H=c.height;let im;try{im=x.getImageData(0,0,W,H)}catch(e){return}const d=im.data,t=new Uint8ClampedArray(d.length);
+  const pass=(src,dst,horiz)=>{const n=horiz?W:H,m=horiz?H:W;for(let j=0;j<m;j++){let sr=0,sg=0,sb=0;const at=i=>{i=i<0?0:i>=n?n-1:i;return 4*(horiz?j*W+i:i*W+j)};
+      for(let i=-r;i<=r;i++){const p=at(i);sr+=src[p];sg+=src[p+1];sb+=src[p+2]}const k=1/(2*r+1);
+      for(let i=0;i<n;i++){const o=at(i);dst[o]=sr*k;dst[o+1]=sg*k;dst[o+2]=sb*k;dst[o+3]=255;const a=at(i+r+1),b=at(i-r);sr+=src[a]-src[b];sg+=src[a+1]-src[b+1];sb+=src[a+2]-src[b+2]}}};
+  for(let k=0;k<3;k++){pass(d,t,true);pass(t,d,false)}x.putImageData(im,0,0)}
 function fitDraw(ctx,src,sw,sh,x,y,w,h,zoom){if(!sw||!sh)return;const ra=(sw/sh)/(w/h);
   if(ra<1.45&&ra>1/1.45)return coverDraw(ctx,src,sw,sh,x,y,w,h,zoom);
-  const b=BLUR.getContext("2d");BLUR.width=Math.max(8,Math.round(24*w/Math.max(w,h)));BLUR.height=Math.max(8,Math.round(24*h/Math.max(w,h)));coverDraw(b,src,sw,sh,0,0,BLUR.width,BLUR.height,1.1);
-  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(BLUR,x,y,w,h);ctx.fillStyle="rgba(0,0,0,.28)";ctx.fillRect(x,y,w,h);
+  /* the blurred background is made again only 5 times a second per clip: it barely moves, and the blur is the slow part */
+  let bc=BLURS.get(src);const bw=Math.max(16,Math.round(96*w/Math.max(w,h))),bh=Math.max(16,Math.round(96*h/Math.max(w,h))),now=performance.now();
+  if(!bc||bc.width!==bw||bc.height!==bh||now-bc._t>200||now<bc._t){if(!bc){bc=document.createElement("canvas");BLURS.set(src,bc)}bc.width=bw;bc.height=bh;const b=bc.getContext("2d",{willReadFrequently:true});b.imageSmoothingEnabled=true;b.imageSmoothingQuality="high";coverDraw(b,src,sw,sh,0,0,bw,bh,1.15);boxBlur(bc,5);bc._t=now}
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bc,x,y,w,h);ctx.fillStyle="rgba(0,0,0,.28)";ctx.fillRect(x,y,w,h);
   const sc=Math.min(w/sw,h/sh)*(zoom||1),dw=sw*sc,dh=sh*sc;ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=24*Math.min(w,h)/720;ctx.drawImage(src,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore()}
 function coverDraw(ctx,src,sw,sh,x,y,w,h,zoom){if(!sw||!sh)return;const s=Math.max(w/sw,h/sh)*(zoom||1),dw=sw*s,dh=sh*s;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(src,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore()}
+/* width and height of a clip, to know if it was shot sideways */
+async function dimsOf(blob,kind){const u=URL.createObjectURL(blob);try{if(kind==="image"){const im=await loadImg(u);return{w:im.naturalWidth,h:im.naturalHeight}}
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="metadata";v.src=u;await meta(v);const r={w:v.videoWidth,h:v.videoHeight};v.removeAttribute("src");return r}catch(e){return{}}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}}
 async function thumbOf(blob,kind){const c=document.createElement("canvas");c.width=HZ()?320:180;c.height=HZ()?180:320;const x=c.getContext("2d");const u=URL.createObjectURL(blob);
   try{if(kind==="image"){const im=await loadImg(u);coverDraw(x,im,im.naturalWidth,im.naturalHeight,0,0,c.width,c.height)}
     else{const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=u;try{await v.play();v.pause()}catch(e){}await meta(v);await seek(v,.4);if(v.videoWidth)coverDraw(x,v,v.videoWidth,v.videoHeight,0,0,c.width,c.height);v.removeAttribute("src")}}catch(e){}
@@ -917,7 +929,8 @@ const Cam={si:0,ci:0,stream:null,facing:"environment",rec:null,take:null,audio:t
     else html=`<div class="sc live" id="slot" style="inset:0"></div>`+(sh.lay==="split4"?`<div class="minimap">${[0,1,2,3].map(i=>`<i class="${i===this.ci?"on":""}"></i>`).join("")}</div>`:"");
     st.innerHTML=html+`<div class="rotwarn" id="rotWarn" hidden></div><div class="recbadge" id="recBadge">0.0 / ${this.max||5}</div>`;
     const v=$("#camVideo");v.hidden=false;$("#slot").appendChild(v);$("#slot").insertAdjacentHTML("beforeend",`<div class="err" id="camErr" hidden></div>`)},
-  rot(){const w=$("#rotWarn");if(!w)return;const land=innerWidth>innerHeight,bad=matchMedia("(pointer:coarse)").matches&&!$("#camCtl").hidden&&(HZ()?!land:land);w.hidden=!bad;w.textContent=HZ()?"↻ סובבו את הטלפון לרוחב":"↻ סובבו את הטלפון לאורך"},
+  rot(){const w=$("#rotWarn");if(!w)return;const land=innerWidth>innerHeight,bad=matchMedia("(pointer:coarse)").matches&&!$("#camCtl").hidden&&(HZ()?!land:land);w.hidden=!bad;if(!bad)return;w.innerHTML=(HZ()?"↻ סובבו את הטלפון לרוחב":"↻ סובבו את הטלפון לאורך")+`<button id="rotFlip">או: כל הסרטון ${HZ()?"לאורך · אינסטגרם":"לרוחב · יוטיוב"}</button>`;
+    $("#rotFlip").onclick=()=>{P.ratio=HZ()?"v":"h";saveAll();document.body.classList.toggle("hz",HZ());this.layout();this.rot();toast(HZ()?"הסרטון לרוחב. מצלמים את כל השוטים כשהטלפון לרוחב.":"הסרטון לאורך. מצלמים כשהטלפון לאורך.",4000)}},
   mode(m){$("#camCtl").hidden=m!=="shoot";setTimeout(()=>this.rot(),0);$("#camReview").hidden=m!=="review";$("#camFlip").style.visibility=m==="shoot"?"visible":"hidden"},
   async start(){this.stopStream();const v=$("#camVideo");v.classList.toggle("mirror",this.facing==="user");
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return this.fail("הדפדפן לא מאפשר גישה למצלמה. אפשר להביא סרטון מהגלריה.");
@@ -948,7 +961,8 @@ const Cam={si:0,ci:0,stream:null,facing:"environment",rec:null,take:null,audio:t
   clearReview(){const el=$("#takeEl");if(el){if(el.pause)el.pause();el.remove()}if(this.take&&this.take.url)URL.revokeObjectURL(this.take.url);const v=$("#camVideo");v.style.visibility="visible"},
   async keep(){const tk=this.take;if(!tk)return;const c=P.shots[this.si].cells[this.ci];
     if(!tk.thumb)tk.thumb=await thumbOf(tk.blob,tk.kind);
-    await putClip(c.id,tk.blob);Object.assign(c,{has:true,kind:tk.kind,dur:tk.dur||5,thumb:tk.thumb});delete c.seed;
+    const dm=await dimsOf(tk.blob,tk.kind);
+    await putClip(c.id,tk.blob);Object.assign(c,{has:true,kind:tk.kind,dur:tk.dur||5,thumb:tk.thumb,w:dm.w||0,h:dm.h||0});delete c.seed;
     const pv=Player.vids.get(c.id);if(pv)delete pv.dataset.u;Player.imgs.delete(c.id);saveAll();this.clearReview();this.take=null;
     const sh=SD(this.si),next=P.shots[this.si].cells.findIndex(x=>!x.has);
     if(sh.lay!=="full"&&next>=0&&!this.gallery){toast("עכשיו החלק הבא של המסך המפוצל");this.stopStream();await this.open(this.si,next)}else{this.close();toast(!P.info&&realShots(P)===1?"נשמר ✓ הצילומים נשמרים בטלפון גם אם יוצאים":"נשמר ✓")}},
@@ -993,7 +1007,17 @@ addEventListener("resize",()=>{if(!$("#cam").hidden)Cam.rot();if(!$("#cam").hidd
 
 /* ============ PLAYER + EXPORT UI ============ */
 const scr=$("#screen");
-function openPlay(){const S=segs(P);if(!S.length){toast("עוד אין שוטים. מצלמים לפחות אחד.");return}sizeScreen();
+/* how most real clips were shot: "h", "v" or null when unknown */
+function shotWay(p){let h=0,v=0;for(const s of p.shots)for(const c of s.cells){if(!c.has||c.kind==="demo"||c.kind==="map"||!c.w||!c.h)continue;if(c.w>c.h*1.1)h++;else if(c.h>c.w*1.1)v++}return h>v?"h":v>h?"v":null}
+function openPlay(force){const S=segs(P);if(!S.length){toast("עוד אין שוטים. מצלמים לפחות אחד.");return}
+  const way=shotWay(P),cur=HZ()?"h":"v";
+  if(!force&&way&&way!==cur&&P.raAsk!==way+cur){P.raAsk=way+cur;saveAll();
+    $("#sheetBox").innerHTML=`<h2>${way==="h"?"צילמתם לרוחב":"צילמתם לאורך"}</h2><p>רוב השוטים צולמו ${way==="h"?"כשהטלפון לרוחב":"כשהטלפון לאורך"}, והסרטון מוגדר ${cur==="h"?"לרוחב":"לאורך"}. לעשות את הסרטון ${way==="h"?"לרוחב":"לאורך"}, כמו שצילמתם?</p>
+      <div class="pick"><button class="btn pri" id="raYes">${way==="h"?"▭ כן, סרטון לרוחב · יוטיוב":"▯ כן, סרטון לאורך · אינסטגרם"}</button><button class="btn ghost" id="raNo">להשאיר ${cur==="h"?"לרוחב":"לאורך"}</button></div>`;
+    $("#sheet").hidden=false;
+    $("#raYes").onclick=()=>{$("#sheet").hidden=true;P.ratio=way;saveAll();renderProj();openPlay(true)};
+    $("#raNo").onclick=()=>{$("#sheet").hidden=true;openPlay(true)};return}
+  sizeScreen();
   $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=tripName(P);$("#playDur").textContent=mmss(totalOf(S));syncOpts();fitScreen();
   $("#bigPlay").hidden=false;$("#pbarI").style.width="0";
   (async()=>{await fontsReady;await Player.prep(S);drawFrame(scr.getContext("2d"),scr.width,scr.height,S,Math.min(1.6,totalOf(S)/2))})()}
@@ -1044,14 +1068,14 @@ $("#exportBtn").onclick=async()=>{unlockAudio();
   wakeOff();
   if(!r.done||!r.blob){busy(false);if(awayAt>from)info("הייצוא נעצר","<p>יצאתם מהאפליקציה באמצע. מייצאים שוב ומשאירים אותה פתוחה עד הסוף.</p>");return}
   $("#busyNote").textContent="מסדר את הקובץ";$("#busyCancel").hidden=true;
-  const cover=document.createElement("canvas");cover.width=360;cover.height=640;await fontsReady;drawFrame(cover.getContext("2d"),360,640,S,Math.min(1.6,T/2));const jpg=cover.toDataURL("image/jpeg",.8);
+  const cover=document.createElement("canvas");cover.width=HZ()?640:360;cover.height=HZ()?360:640;await fontsReady;drawFrame(cover.getContext("2d"),cover.width,cover.height,S,Math.min(1.6,T/2));const jpg=cover.toDataURL("image/jpeg",.8);
   let blob=r.blob,dur=T,phone=false;
   if(blob.type.includes("mp4"))try{const m=await tidyMp4(blob,Uint8Array.from(atob(jpg.split(",")[1]),c=>c.charCodeAt(0)));if(m){blob=m.blob;dur=m.dur;phone=m.phone}else phone=true}catch(e){console.error("tidyMp4",e);phone=true}
   const ext=blob.type.includes("mp4")?"mp4":"webm",d=new Date(),stamp=`${d.getDate()}-${d.getMonth()+1}`;
   last={blob,name:`${tripName(P).replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()} ${stamp}.${ext}`,ext,dur,phone,w:q.w,h:q.h,cover:jpg};
   busy(false);openDone()};
 function openDone(){if(!last)return;const v=$("#doneVideo");if(v.src)URL.revokeObjectURL(v.src);v.poster=last.cover;v.src=URL.createObjectURL(last.blob);
-  $("#doneInfo").textContent=[mmss(last.dur),last.w+"×"+last.h,(last.blob.size/1048576).toFixed(1)+" MB",last.ext.toUpperCase()].join(" · ");
+  $("#doneInfo").textContent=[mmss(last.dur),"⁦"+last.w+"×"+last.h+"⁩",(last.blob.size/1048576).toFixed(1)+" MB",last.ext.toUpperCase()].join(" · ");
   $("#doneMsg").textContent=last.ext!=="mp4"?"הדפדפן הזה יצר WEBM ולא MP4. אינסטגרם והאייפון צריכים MP4: מייצאים מ-Safari באייפון או מ-Chrome מעודכן.":IS_IOS?"באייפון: שיתוף ← \"שמירת סרטון\" שומר לגלריה. משם מעלים לרילס.":"";
   $("#done").hidden=false}
 $("#doneClose").onclick=()=>{const v=$("#doneVideo");v.pause();$("#done").hidden=true};
@@ -1099,7 +1123,7 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.6 · ${APP_DATE}</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.6 · ${APP_DATE}</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
     <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
