@@ -346,7 +346,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-x,3);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const VERSION="0.6",APP_DATE="6/12/2026";
+const VERSION="0.7",APP_DATE="6/12/2026";
 const APP_URL=location.origin+location.pathname;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IOS_SAFARI=IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
@@ -584,13 +584,8 @@ function drawDemo(ctx,x,y,w,h,seed,t){const p=DEMO_PAL[seed%DEMO_PAL.length];ctx
 /* generic route map: drawn paper map, the route draws itself from A to B. No real map data, so no licence needed. */
 function drawMap(ctx,x,y,w,h,lt,d,m){const k=Math.min(w,h)/720,sd=m.seed||3;let r=sd*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#f1e8d4");g.addColorStop(1,"#e2d5b8");ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
-  /* contour lines around a few hills */
-  ctx.strokeStyle="rgba(130,105,70,.28)";ctx.lineWidth=2*k;
-  for(let hI=0;hI<3;hI++){const cx=x+w*(.2+.6*rnd()),cy=y+h*(.2+.6*rnd()),ph=rnd()*6;
-    for(let ring=1;ring<=7;ring++){ctx.beginPath();for(let a=0;a<=64;a++){const t=a/64*Math.PI*2,rr=ring*w*.045*(1+.18*Math.sin(3*t+ph)+.1*Math.sin(5*t+ph*2));const px=cx+Math.cos(t)*rr,py=cy+Math.sin(t)*rr*1.25;a?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}}
-  /* a river */
-  ctx.strokeStyle="rgba(80,140,180,.55)";ctx.lineWidth=7*k;ctx.lineCap="round";ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=x+w*(-.05+1.1*t),py=y+h*(.55+.12*Math.sin(t*5+sd));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
+  if(m.st==="flight"){drawFlight(ctx,x,y,w,h,lt,d,m);ctx.restore();return}
+  mapGround(ctx,x,y,w,h,k,sd,rnd,m.st||"mount");
   /* route points: A low right, B high left (Hebrew reads right to left) */
   const A=[x+w*.74,y+h*.80],B=[x+w*.28,y+h*.24],pts=[];
   for(let i=0;i<=80;i++){const t=i/80,bx=A[0]+(B[0]-A[0])*t,by=A[1]+(B[1]-A[1])*t,off=Math.sin(t*Math.PI*3+sd)*w*.09*Math.sin(t*Math.PI);pts.push([bx+off,by+off*.3])}
@@ -607,7 +602,90 @@ function drawMap(ctx,x,y,w,h,lt,d,m){const k=Math.min(w,h)/720,sd=m.seed||3;let 
   /* north arrow */
   ctx.fillStyle="rgba(43,36,26,.7)";ctx.font=`700 ${22*k}px Heebo,sans-serif`;ctx.textAlign="center";ctx.direction="ltr";ctx.fillText("N",x+w*.88,y+h*.06);ctx.beginPath();ctx.moveTo(x+w*.88,y+h*.075);ctx.lineTo(x+w*.88-8*k,y+h*.075+22*k);ctx.lineTo(x+w*.88+8*k,y+h*.075+22*k);ctx.closePath();ctx.fill();
   ctx.restore()}
-function mapThumb(m){const c=document.createElement("canvas");c.width=180;c.height=320;drawMap(c.getContext("2d"),0,0,180,320,9,3.4,m);return c.toDataURL("image/jpeg",.75)}
+/* ---- the ground under the route, per map type (drawn, not real geography) ---- */
+const MAPST=[["mount","הררי"],["plain","מישור ושדות"],["desert","מדבר"],["coast","חוף ים והרים"],["citymount","עיר והרים"],["city","עירוני"],["flight","✈ טיסה בין ארצות"]];
+function contours(ctx,x,y,w,h,k,rnd,n,box){ctx.strokeStyle="rgba(130,105,70,.28)";ctx.lineWidth=2*k;
+  for(let hI=0;hI<n;hI++){const cx=x+w*(box[0]+box[2]*rnd()),cy=y+h*(box[1]+box[3]*rnd()),ph=rnd()*6;
+    for(let ring=1;ring<=7;ring++){ctx.beginPath();for(let a=0;a<=64;a++){const t=a/64*Math.PI*2,rr=ring*w*.045*(1+.18*Math.sin(3*t+ph)+.1*Math.sin(5*t+ph*2));const px=cx+Math.cos(t)*rr,py=cy+Math.sin(t)*rr*1.25;a?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}}}
+function cityGrid(ctx,x,y,w,h,k,rnd,x0,x1){ctx.save();ctx.beginPath();ctx.rect(x+w*x0,y,w*(x1-x0),h);ctx.clip();
+  ctx.fillStyle="#e4ddcf";ctx.fillRect(x,y,w,h);ctx.translate(x+w/2,y+h/2);ctx.rotate(-.14);const S=Math.max(w,h)*1.5,st=62*k;
+  ctx.fillStyle="#cfdcb4";for(let i=0;i<5;i++){ctx.fillRect((rnd()-.5)*S*.6,(rnd()-.5)*S*.6,st*(1+rnd()),st*(1+rnd()))}
+  ctx.strokeStyle="#fbf8f1";ctx.lineWidth=9*k;for(let v=-S/2;v<S/2;v+=st){ctx.beginPath();ctx.moveTo(v,-S/2);ctx.lineTo(v,S/2);ctx.stroke();ctx.beginPath();ctx.moveTo(-S/2,v);ctx.lineTo(S/2,v);ctx.stroke()}
+  ctx.strokeStyle="#f3d99a";ctx.lineWidth=16*k;[-1.5,1.5].forEach(a=>{ctx.beginPath();ctx.moveTo(a*st*2,-S/2);ctx.lineTo(a*st*2,S/2);ctx.stroke()});ctx.beginPath();ctx.moveTo(-S/2,st*.5);ctx.lineTo(S/2,st*.5);ctx.stroke();
+  ctx.restore()}
+function mapGround(ctx,x,y,w,h,k,sd,rnd,st){
+  const bg=(a,b)=>{const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(x,y,w,h)};
+  const river=()=>{ctx.strokeStyle="rgba(80,140,180,.55)";ctx.lineWidth=7*k;ctx.lineCap="round";ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=x+w*(-.05+1.1*t),py=y+h*(.55+.12*Math.sin(t*5+sd));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()};
+  if(st==="plain"){bg("#e6e2b6","#d8d3a0");const C=["#c9d48f","#b5c77a","#e3d28a","#d9c26e","#a9bd72","#cdbf7c"];ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(.22);const S=Math.max(w,h)*1.5;
+      for(let gy=-S/2;gy<S/2;gy+=70*k)for(let gx=-S/2;gx<S/2;){const fw=(60+rnd()*90)*k;ctx.fillStyle=C[Math.floor(rnd()*C.length)];ctx.fillRect(gx+2*k,gy+2*k,fw-4*k,70*k-4*k);
+        ctx.strokeStyle="rgba(120,110,60,.18)";ctx.lineWidth=1.5*k;for(let l=gy+12*k;l<gy+64*k;l+=10*k){ctx.beginPath();ctx.moveTo(gx+4*k,l);ctx.lineTo(gx+fw-6*k,l);ctx.stroke()}gx+=fw}
+      ctx.restore();ctx.fillStyle="rgba(70,100,55,.55)";for(let i=0;i<40;i++){ctx.beginPath();ctx.arc(x+w*rnd(),y+h*rnd(),(4+rnd()*5)*k,0,7);ctx.fill()}
+      ctx.strokeStyle="rgba(150,140,125,.8)";ctx.lineWidth=6*k;ctx.beginPath();ctx.moveTo(x,y+h*.35);ctx.bezierCurveTo(x+w*.4,y+h*.3,x+w*.5,y+h*.6,x+w,y+h*.55);ctx.stroke();river();return}
+  if(st==="desert"){bg("#f2dcac","#e0b87c");ctx.lineWidth=2.5*k;for(let i=0;i<26;i++){const yy=y+h*(i/26)+rnd()*10*k,ph=rnd()*6;ctx.strokeStyle=`rgba(170,110,55,${.12+rnd()*.18})`;ctx.beginPath();for(let j=0;j<=40;j++){const t=j/40,px=x+w*(-.05+1.1*t),py=yy+Math.sin(t*7+ph)*14*k+Math.sin(t*19+ph)*4*k;j?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke()}
+      ctx.strokeStyle="rgba(150,105,60,.45)";ctx.lineWidth=12*k;ctx.setLineDash([3*k,9*k]);ctx.lineCap="round";ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=x+w*(.1+.8*t)+Math.sin(t*9+sd)*w*.05,py=y+h*(-.05+1.1*t);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="rgba(110,80,45,.5)";for(let i=0;i<18;i++){ctx.beginPath();ctx.ellipse(x+w*rnd(),y+h*rnd(),(4+rnd()*7)*k,(3+rnd()*4)*k,rnd()*3,0,7);ctx.fill()}
+      ctx.fillStyle="rgba(95,120,60,.6)";for(let i=0;i<6;i++){const ax=x+w*rnd(),ay=y+h*rnd();ctx.beginPath();ctx.ellipse(ax,ay,13*k,6*k,0,0,7);ctx.fill()}return}
+  if(st==="coast"){bg("#f1e8d4","#e2d5b8");contours(ctx,x,y,w,h,k,rnd,3,[.4,.15,.5,.7]);
+      const cx=t=>x+w*(.17+.04*Math.sin(t*8+sd)+.02*Math.sin(t*21));ctx.fillStyle="#efe0b5";ctx.beginPath();ctx.moveTo(x,y);for(let i=0;i<=60;i++){const t=i/60;ctx.lineTo(cx(t)+16*k,y+h*t)}ctx.lineTo(x,y+h);ctx.closePath();ctx.fill();
+      const g=ctx.createLinearGradient(x,0,x+w*.2,0);g.addColorStop(0,"#6fa6c4");g.addColorStop(1,"#9cc7d8");ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,y);for(let i=0;i<=60;i++){const t=i/60;ctx.lineTo(cx(t),y+h*t)}ctx.lineTo(x,y+h);ctx.closePath();ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2*k;for(let i=0;i<14;i++){const wy=y+h*rnd(),wx=x+w*.02+w*.1*rnd();ctx.beginPath();ctx.moveTo(wx,wy);ctx.quadraticCurveTo(wx+8*k,wy-6*k,wx+16*k,wy);ctx.quadraticCurveTo(wx+24*k,wy+6*k,wx+32*k,wy);ctx.stroke()}return}
+  if(st==="citymount"){bg("#f1e8d4","#e2d5b8");contours(ctx,x,y,w,h,k,rnd,3,[.05,.05,.4,.5]);cityGrid(ctx,x,y,w,h,k,rnd,.55,1);
+      ctx.fillStyle="rgba(130,105,70,.25)";ctx.fillRect(x+w*.55-2*k,y,4*k,h);river();return}
+  if(st==="city"){cityGrid(ctx,x,y,w,h,k,rnd,0,1);ctx.strokeStyle="rgba(80,140,180,.6)";ctx.lineWidth=18*k;ctx.lineCap="round";ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40,px=x+w*(-.05+1.1*t),py=y+h*(.6+.06*Math.sin(t*4+sd));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();return}
+  /* mount (default) */
+  bg("#f1e8d4","#e2d5b8");contours(ctx,x,y,w,h,k,rnd,3,[.2,.2,.6,.6]);river()}
+
+/* ---- flight map: real countries (Natural Earth 1:110m, public domain), a vintage look, a plane from country to country ---- */
+const PLACES=[["il","ישראל",32.08,34.78],["np","נפאל",27.71,85.32],["ge","גאורגיה",41.72,44.79],["am","ארמניה",40.18,44.51],["tr","טורקיה",41.01,28.97],["gr","יוון",37.98,23.73],["cy","קפריסין",35.17,33.36],
+  ["it","איטליה",41.9,12.5],["dolo","הדולומיטים",46.5,11.85],["ch","שווייץ",46.62,8.03],["at","אוסטריה",47.27,11.39],["fr","צרפת",45.9,6.87],["es","ספרד",42.6,0.0],["pt","פורטוגל",38.72,-9.14],["uk","בריטניה",51.5,-0.12],["sco","סקוטלנד",56.8,-5.0],
+  ["is","איסלנד",64.15,-21.94],["no","נורווגיה",60.39,5.32],["ro","רומניה",45.6,25.0],["si","סלובניה",46.37,13.84],["hr","קרואטיה",43.5,16.44],["me","מונטנגרו",42.44,19.26],["al","אלבניה",41.33,19.82],["bg","בולגריה",42.7,23.32],
+  ["jo","ירדן",30.33,35.44],["eg","סיני",28.55,33.97],["ma","מרוקו",31.06,-7.92],["et","אתיופיה",9.03,38.74],["ke","קניה",-1.29,36.82],["tz","קילימנג׳רו",-3.07,37.35],["mg","מדגסקר",-18.88,47.5],
+  ["in","הודו",28.61,77.2],["lad","לדאק",34.15,77.58],["lk","סרי לנקה",6.93,79.86],["bt","בהוטן",27.47,89.64],["th","תאילנד",18.79,98.99],["vn","וייטנאם",21.03,105.85],["jp","יפן",35.68,139.69],["mn","מונגוליה",47.92,106.92],["kg","קירגיזסטן",42.87,74.59],["uz","אוזבקיסטן",41.3,69.24],
+  ["pe","פרו",-13.53,-71.97],["bo","בוליביה",-16.5,-68.15],["pat","פטגוניה",-50.34,-72.26],["co","קולומביה",4.71,-74.07],["mx","מקסיקו",19.43,-99.13],["ny","ניו יורק",40.71,-74.0],["usw","מערב ארה״ב",37.75,-119.59],["ca","קנדה",51.18,-115.57],["nz","ניו זילנד",-45.03,168.66],["au","אוסטרליה",-33.87,151.21]];
+const PL=Object.fromEntries(PLACES.map(p=>[p[0],p]));
+let WORLD=null,worldP=null;
+function loadWorld(){if(WORLD)return Promise.resolve(WORLD);if(worldP)return worldP;
+  worldP=fetch("geo/countries-110m.json").then(r=>r.json()).then(t=>{const[sx,sy]=t.transform.scale,[tx,ty]=t.transform.translate;
+    const arcs=t.arcs.map(a=>{let px=0,py=0;return a.map(([dx,dy])=>{px+=dx;py+=dy;return[px*sx+tx,py*sy+ty]})});
+    const ring=r=>{const out=[];r.forEach(i=>{const a=i<0?arcs[~i].slice().reverse():arcs[i];out.push(...(out.length?a.slice(1):a))});return out};
+    const polys=g=>g.type==="Polygon"?[g.arcs.map(ring)]:g.type==="MultiPolygon"?g.arcs.map(p=>p.map(ring)):[];
+    WORLD=t.objects.countries.geometries.map(polys);return WORLD}).catch(e=>{console.error("world",e);worldP=null;return null});return worldP}
+function drawFlight(ctx,x,y,w,h,lt,d,m){const k=Math.min(w,h)/720;
+  const stops=[m.pa,m.pc,m.pb].map(id=>PL[id]).filter(Boolean);if(stops.length<2)stops.splice(0,9,PL.il,PL.np);
+  /* framing: all stops, at least 28 degrees wide, a slow zoom in while the plane flies */
+  const lats=stops.map(p=>p[2]),lons=stops.map(p=>p[3]),cLat=(Math.min(...lats)+Math.max(...lats))/2,cLon=(Math.min(...lons)+Math.max(...lons))/2,cs=Math.cos(cLat*Math.PI/180);
+  const spanX=Math.max(28,(Math.max(...lons)-Math.min(...lons))*cs*1.5),spanY=Math.max(28*h/w,(Math.max(...lats)-Math.min(...lats))*1.6);
+  const z=1.18-.18*ease(clamp(lt/Math.max(1,d),0,1)),sc=Math.min(w/spanX,h/spanY)/z;
+  const P=(lat,lon)=>{let dl=lon-cLon;if(dl>180)dl-=360;if(dl<-180)dl+=360;return[x+w/2+dl*cs*sc,y+h/2-(lat-cLat)*sc]};
+  /* sea, paper, grid */
+  const g=ctx.createRadialGradient(x+w/2,y+h/2,0,x+w/2,y+h/2,Math.max(w,h)*.75);g.addColorStop(0,"#d7dcc6");g.addColorStop(1,"#b9c1a6");ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle="rgba(95,80,50,.16)";ctx.lineWidth=1.2*k;for(let la=-80;la<=80;la+=10){const q=P(la,cLon);ctx.beginPath();ctx.moveTo(x,q[1]);ctx.lineTo(x+w,q[1]);ctx.stroke()}
+  for(let lo=-180;lo<180;lo+=10){const q=P(cLat,lo);if(q[0]<x-5||q[0]>x+w+5)continue;ctx.beginPath();ctx.moveTo(q[0],y);ctx.lineTo(q[0],y+h);ctx.stroke()}
+  /* countries */
+  if(WORLD){ctx.lineJoin="round";for(const c of WORLD){ctx.beginPath();for(const poly of c)for(const r of poly){let pl=null;r.forEach((pt,i)=>{const q=P(pt[1],pt[0]);if(i&&pl!=null&&Math.abs(q[0]-pl)>w*1.5)ctx.moveTo(q[0],q[1]);else i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pl=q[0]});ctx.closePath()}
+      ctx.fillStyle="#eadbb3";ctx.fill("evenodd");ctx.strokeStyle="rgba(120,90,50,.55)";ctx.lineWidth=1.4*k;ctx.stroke()}}
+  else loadWorld();
+  /* paper vignette */
+  const v=ctx.createRadialGradient(x+w/2,y+h/2,Math.min(w,h)*.35,x+w/2,y+h/2,Math.max(w,h)*.75);v.addColorStop(0,"rgba(80,55,20,0)");v.addColorStop(1,"rgba(80,55,20,.35)");ctx.fillStyle=v;ctx.fillRect(x,y,w,h);
+  /* the route: curved legs, drawn as the plane flies */
+  const pts=[];for(let i=0;i<stops.length-1;i++){const a=P(stops[i][2],stops[i][3]),b=P(stops[i+1][2],stops[i+1][3]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),cx=mx,cy=my-len*.28;
+    for(let j=(i?1:0);j<=60;j++){const t=j/60,u=1-t;pts.push([u*u*a[0]+2*u*t*cx+t*t*b[0],u*u*a[1]+2*u*t*cy+t*t*b[1]])}}
+  const p=ease(clamp((lt-.35)/Math.max(.6,d-1.2),0,1)),n=Math.max(1,Math.round(p*(pts.length-1)));
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#a3261b";ctx.lineWidth=5.5*k;ctx.setLineDash([16*k,11*k]);ctx.beginPath();pts.slice(0,n+1).forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();ctx.setLineDash([]);
+  /* stops: pins and names */
+  const lab=(t,px,py,a)=>{if(!t||a<=0)return;ctx.globalAlpha=a;ctx.font=`800 ${34*k}px Heebo,sans-serif`;ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=8*k;ctx.strokeStyle="rgba(250,242,222,.95)";ctx.strokeText(t,px,py);ctx.fillStyle="#3a2a14";ctx.fillText(t,px,py);ctx.globalAlpha=1};
+  const names=stops.map(p=>p[1]);
+  stops.forEach((s0,i)=>{const q=P(s0[2],s0[3]),at=i/(stops.length-1),a=i===0?clamp(lt/.3,0,1):clamp((p-at+.04)/.06,0,1);if(a<=0)return;ctx.globalAlpha=a;
+    ctx.fillStyle="#a3261b";ctx.beginPath();ctx.arc(q[0],q[1],11*k,0,7);ctx.fill();ctx.strokeStyle="#faf2de";ctx.lineWidth=4*k;ctx.stroke();ctx.globalAlpha=1;lab(names[i],q[0],q[1]+(i===0?40:-38)*k,a)});
+  /* the plane, pointing where it flies */
+  if(p<1&&n>0){const q=pts[n],q0=pts[Math.max(0,n-2)],an=Math.atan2(q[1]-q0[1],q[0]-q0[0]);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(an);const s2=k*1.25;
+    ctx.fillStyle="#2a2016";ctx.beginPath();ctx.moveTo(22*s2,0);ctx.lineTo(10*s2,-3*s2);ctx.lineTo(2*s2,-20*s2);ctx.lineTo(-3*s2,-20*s2);ctx.lineTo(1*s2,-3*s2);ctx.lineTo(-12*s2,-3*s2);ctx.lineTo(-17*s2,-10*s2);ctx.lineTo(-20*s2,-10*s2);ctx.lineTo(-17*s2,0);
+    ctx.lineTo(-20*s2,10*s2);ctx.lineTo(-17*s2,10*s2);ctx.lineTo(-12*s2,3*s2);ctx.lineTo(1*s2,3*s2);ctx.lineTo(-3*s2,20*s2);ctx.lineTo(2*s2,20*s2);ctx.lineTo(10*s2,3*s2);ctx.closePath();ctx.fill();ctx.restore()}
+  /* compass rose */
+  const rx=x+w*.86,ry=y+h*.09,rr=30*k;ctx.save();ctx.globalAlpha=.75;ctx.fillStyle="#5a4326";for(let i=0;i<4;i++){ctx.beginPath();const a0=i*Math.PI/2;ctx.moveTo(rx+Math.sin(a0)*rr,ry-Math.cos(a0)*rr);ctx.lineTo(rx+Math.sin(a0+.6)*rr*.25,ry-Math.cos(a0+.6)*rr*.25);ctx.lineTo(rx+Math.sin(a0-.6)*rr*.25,ry-Math.cos(a0-.6)*rr*.25);ctx.closePath();ctx.fill()}
+    ctx.font=`700 ${18*k}px Heebo,sans-serif`;ctx.textAlign="center";ctx.direction="ltr";ctx.fillText("N",rx,ry-rr-10*k);ctx.restore();
+  if(m.km){const a=clamp((lt-(d-1.1))/.4,0,1);if(a>0){ctx.globalAlpha=a;ctx.font=`700 ${30*k}px Heebo,sans-serif`;const tw=ctx.measureText(m.km).width;ctx.fillStyle="rgba(58,42,20,.85)";rrect(ctx,x+w/2-tw/2-20*k,y+h*.9-26*k,tw+40*k,52*k,26*k);ctx.fill();ctx.fillStyle="#faf2de";ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(m.km,x+w/2,y+h*.9);ctx.globalAlpha=1}}}
+function mapThumb(m){const c=document.createElement("canvas");c.width=HZ()?320:180;c.height=HZ()?180:320;drawMap(c.getContext("2d"),0,0,c.width,c.height,9,3.4,m);return c.toDataURL("image/jpeg",.75)}
 function drawCell(ctx,c,x,y,w,h,lt,d,k){
   if(!c||!c.has){ctx.fillStyle="#141714";ctx.fillRect(x,y,w,h);return}
   if(c.kind==="demo"){drawDemo(ctx,x,y,w,h,c.seed||0,lt);return}
@@ -625,9 +703,10 @@ function caption(ctx,W,H,s,lt){const txt=(s.ps.cap||"").trim();if(!txt)return;co
   ctx.globalAlpha=a;
   const boxed=!onMap&&(st!=="clean"||!full);
   if(full&&!big&&!onMap&&st==="clean"){const gr=ctx.createLinearGradient(0,H*.5,0,H*.9);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(0,0,0,.42)");ctx.fillStyle=gr;ctx.fillRect(0,H*.5,W,H*.5)}
-  if(boxed){const mw=Math.max(...lines.map(l=>ctx.measureText(l).width));ctx.fillStyle=st==="band"?"#e9b768":"rgba(12,14,12,.62)";
+  if(boxed&&DECO[st]){const mw=Math.max(...lines.map(l=>ctx.measureText(l).width));titleDeco(ctx,st,W/2-mw/2-26*k,y0-lh/2-12*k,mw+52*k,lh*lines.length+24*k,k,ease(a))}
+  else if(boxed){const mw=Math.max(...lines.map(l=>ctx.measureText(l).width));ctx.fillStyle=st==="band"?"#e9b768":"rgba(12,14,12,.62)";
     if(st==="band")ctx.fillRect(0,y0-lh/2-14*k,W,lh*lines.length+28*k);else{rrect(ctx,W/2-mw/2-26*k,y0-lh/2-12*k,mw+52*k,lh*lines.length+24*k,18*k);ctx.fill()}}
-  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=(boxed||onMap?0:22)*k;ctx.fillStyle=onMap?"#2b241a":st==="band"?"#1b160c":"#fff";
+  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=((boxed&&st!=="corners")||onMap?0:22)*k;ctx.fillStyle=onMap?"#2b241a":st==="band"?"#1b160c":"#fff";
   lines.forEach((l,i)=>ctx.fillText(l,W/2,y0+i*lh));
   if(big&&st==="clean"){ctx.shadowBlur=0;ctx.fillStyle="#e9b768";const lw=70*k*ease(clamp((lt-.6)/.5,0,1));ctx.fillRect(W/2-lw/2,y0+(lines.length-.5)*lh+18*k,lw,3*k)}
   ctx.restore()}
@@ -643,12 +722,30 @@ const FONTS={rubik:{n:"האתר של עומר",k:.95,css:s=>`700 ${s}px Rubik,He
   dirt:{n:"שביל מאובק",k:.95,css:s=>`400 ${s}px "Rubik Dirt",Heebo,sans-serif`},
   amatic:{n:"כתב יד",k:1.35,css:s=>`700 ${s}px "Amatic SC",Heebo,sans-serif`}};
 const FONT=()=>FONTS[P&&P.font]?P.font:"rubik";
-const TSTYLES={clean:"על הווידאו",box:"בתוך תיבה",band:"פס צבע"};
+const TSTYLES={clean:"על הווידאו",box:"בתוך תיבה",band:"פס צבע",slice:"פלח שקוף",glass:"זכוכית",corners:"פינות מצלמה",frame:"מסגרת כפולה"};
+const DECO={slice:1,glass:1,corners:1,frame:1};
+/* graphics around a title: x,y,w,h = the text box, e = 0..1 entrance */
+function titleDeco(ctx,st,x,y,w,h,k,e){ctx.save();ctx.shadowBlur=0;ctx.shadowColor="transparent";const cx=x+w/2,cy=y+h/2;
+  if(st==="slice"){const sk=h*.32,L=x-30*k,Rr=x+w+30*k;ctx.translate(cx,0);ctx.scale(e,1);ctx.translate(-cx,0);
+    ctx.fillStyle="rgba(233,183,104,.40)";ctx.beginPath();ctx.moveTo(L+sk,y);ctx.lineTo(Rr+sk*.4,y);ctx.lineTo(Rr-sk,y+h);ctx.lineTo(L-sk*.4,y+h);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#e9b768";ctx.beginPath();ctx.moveTo(L-sk*.4,y+h);ctx.lineTo(Rr-sk,y+h);ctx.lineTo(Rr-sk-4*k,y+h+5*k);ctx.lineTo(L-sk*.4-4*k,y+h+5*k);ctx.closePath();ctx.fill()}
+  else if(st==="glass"){ctx.globalAlpha=e;rrect(ctx,x-6*k,y,w+12*k,h,22*k);ctx.fillStyle="rgba(255,255,255,.15)";ctx.fill();
+    const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.5,"rgba(255,255,255,0)");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=1.6*k;ctx.stroke()}
+  else if(st==="corners"){const o=(1-e)*26*k,L=Math.min(34*k,h*.45),X0=x-10*k-o,Y0=y-6*k-o,X1=x+w+10*k+o,Y1=y+h+6*k+o;ctx.strokeStyle="#e9b768";ctx.lineWidth=5*k;ctx.lineCap="square";ctx.globalAlpha=e;
+    [[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]].forEach(([px,py,dx,dy])=>{ctx.beginPath();ctx.moveTo(px,py+dy*L);ctx.lineTo(px,py);ctx.lineTo(px+dx*L,py);ctx.stroke()});
+    ctx.fillStyle="#e5574b";ctx.beginPath();ctx.arc(X1-14*k,Y0+16*k,6*k,0,7);ctx.fill()}
+  else if(st==="frame"){ctx.globalAlpha=e;ctx.fillStyle="rgba(10,12,10,.30)";ctx.fillRect(x-8*k,y-4*k,w+16*k,h+8*k);
+    const gw=(w+16*k)*e;ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2*k;ctx.strokeRect(cx-gw/2,y-4*k,gw,h+8*k);
+    ctx.strokeStyle="#e9b768";ctx.lineWidth=2*k;ctx.strokeRect(cx-gw/2+8*k,y+4*k,Math.max(0,gw-16*k),h-8*k);
+    ctx.fillStyle="#e9b768";[[cx,y-4*k],[cx,y+h+4*k]].forEach(([px,py])=>{ctx.beginPath();ctx.moveTo(px,py-7*k);ctx.lineTo(px+7*k,py);ctx.lineTo(px,py+7*k);ctx.lineTo(px-7*k,py);ctx.closePath();ctx.fill()})}
+  ctx.restore()}
 function drawEnd(ctx,W,H,lt,d,end){const k=Math.min(W,H)/720;ctx.save();ctx.fillStyle=`rgba(8,10,8,${.74*ease(clamp(lt/.6,0,1))})`;ctx.fillRect(0,0,W,H);
   ctx.textAlign="center";ctx.textBaseline="middle";const f=(i)=>clamp((lt-.25-i*.3)/.5,0,1)*clamp((d-lt)/.35+.0001,0,1);
   const fo=FONTS[FONT()];
   ctx.direction="rtl";ctx.globalAlpha=f(0);ctx.fillStyle="#fff";ctx.font=fo.css(64*k*fo.k,true);
-  const L=wrap(ctx,end[0]||"",W*.82);L.forEach((l,i)=>ctx.fillText(l,W/2,H*.43+(i-(L.length-1)/2)*72*k+(1-ease(f(0)))*14*k));
+  const L=wrap(ctx,end[0]||"",W*.82),est=P.tstyle||"clean";
+  if(DECO[est]&&L.length&&L[0]){const mw=Math.max(...L.map(l=>ctx.measureText(l).width)),hh=L.length*72*k+28*k;ctx.save();ctx.globalAlpha=f(0);titleDeco(ctx,est,W/2-mw/2-30*k,H*.43-hh/2,mw+60*k,hh,k,ease(f(0)));ctx.restore();ctx.globalAlpha=f(0);ctx.fillStyle="#fff"}
+  L.forEach((l,i)=>ctx.fillText(l,W/2,H*.43+(i-(L.length-1)/2)*72*k+(1-ease(f(0)))*14*k));
   ctx.fillStyle="#e9b768";ctx.fillRect(W/2-35*k,H*.43+(L.length-1)*36*k+52*k,70*k,3*k);
   ctx.globalAlpha=f(1);ctx.fillStyle="#e9b768";ctx.font=`500 ${32*k}px Heebo,sans-serif`;ctx.fillText(end[1]||"",W/2,H*.43+(L.length-1)*36*k+108*k);
   /* bottom row: logo next to the website */
@@ -743,7 +840,7 @@ async function renderAudio(S,T){const sr=48000,OC=window.OfflineAudioContext||wi
 /* ============ PLAYER ============ */
 const Player={vids:new Map(),imgs:new Map(),run:null,
   vid(id){let v=this.vids.get(id);if(!v){v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";this.vids.set(id,v)}return v},
-  async prep(S){for(const s of S){if(s.kind!=="shot")continue;for(const c of s.ps.cells){if(!c.has)continue;
+  async prep(S){if(S.some(s=>s.kind==="shot"&&s.ps.cells.some(c=>c.map&&c.map.st==="flight")))await loadWorld();for(const s of S){if(s.kind!=="shot")continue;for(const c of s.ps.cells){if(!c.has)continue;
       if(c.kind==="image"){if(!this.imgs.has(c.id)){const u=await clipURL(c.id);if(u)try{this.imgs.set(c.id,await loadImg(u))}catch(e){}}continue}
       if(c.kind!=="video")continue;const u=await clipURL(c.id);if(!u)continue;const v=this.vid(c.id);if(v.dataset.u!==u){v.src=u;v.dataset.u=u}await meta(v);
       const dur=c.dur||5;c.off=dur-s.d>.6?.3:0;c.rate=dur-c.off<s.d-.05?Math.max(.5,(dur-c.off)/s.d):1;v.playbackRate=c.rate;await seek(v,c.off)}}},
@@ -839,7 +936,7 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
       ${sh.people?`<p class="priv">אנשים בשוט: מהגב או ידיים. פנים רק באישור.</p>`:""}</div>
       <div class="side"><div class="frame">${ps.cells.map((c,ci)=>cellBtn(t,i,ci,c,sh.lay)).join("")}</div></div>
       <label class="cap"><span>כותרת</span><input data-cap="${i}" value="${esc(ps.cap)}" placeholder="בלי כותרת" maxlength="60"></label>
-      ${sh.map?[["a","מאיפה"],["b","לאן"],["km","מרחק"]].map(([f,l])=>`<label class="cap"><span>${l}</span><input data-map="${i}" data-f="${f}" value="${esc((ps.cells[0].map||{})[f]||"")}" maxlength="28"></label>`).join(""):""}
+      ${sh.map?mapFields(i,ps.cells[0].map||{}):""}
       <label class="cap"><span>אפקט סאונד</span><select data-sfx="${i}">${SFX_LIST.map(([k,n])=>`<option value="${k}"${(ps.sfx||"")===k?" selected":""}>${n}</option>`).join("")}</select><button class="sfxplay" data-sfxp="${i}" aria-label="השמעה">▶</button></label>
       ${sh.extra?`<div class="xctl"><button data-mv="${i}" data-dir="-1" ${i===0?"disabled":""}>↑ למעלה</button><button data-mv="${i}" data-dir="1" ${i===P.shots.length-1?"disabled":""}>↓ למטה</button><button data-del="${i}">מחיקת השוט</button></div>`:""}</article>`}).join("")}
     <button class="btn addshot" id="addShot">+ הוספת שוט</button>
@@ -858,6 +955,10 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
   const td=$("#tripDel");if(td)td.onclick=()=>ask("למחוק את הטיול?","כל הצילומים והכותרות של הטיול הזה יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of P.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+P.pid);delete PR[P.pid];saveAll();renderHome()});
   const po=$("#privOk");if(po)po.onclick=()=>{try{localStorage.setItem("triplab.privacyOk","1")}catch(e){}po.parentNode.remove()};
   document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{const si=+b.dataset.si;if(SD(si).map){toast("המפה מוכנה. משנים את השמות מתחת לה.");return}cellSheet(si,+b.dataset.ci)});
+  document.querySelectorAll("[data-mapst]").forEach(sel=>sel.onchange=async()=>{const i=+sel.dataset.mapst,c=P.shots[i].cells[0],m=c.map;m.st=sel.value;
+    if(m.st==="flight"){if(!m.pa)m.pa="il";if(!m.pb)m.pb="np";if(/ק״מ|קמ/.test(m.km||""))m.km="";m.a=m.b=m.c="";await loadWorld()}
+    const def=P.shots[i].def;if(def&&typeof def==="object")def.d=m.st==="flight"?4.6:3.4;c.thumb=mapThumb(m);saveAll();renderProj()});
+  document.querySelectorAll("[data-mpl]").forEach(sel=>sel.onchange=async()=>{const c=P.shots[+sel.dataset.mpl].cells[0];c.map[sel.dataset.f]=sel.value;await loadWorld();c.thumb=mapThumb(c.map);saveAll();renderProj()});
   document.querySelectorAll("[data-map]").forEach(inp=>{inp.oninput=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.map[inp.dataset.f]=inp.value;saveAll()};inp.onchange=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.thumb=mapThumb(c.map);saveAll();renderProj()}});
   document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+(+b.dataset.dir);if(j<0||j>=P.shots.length)return;const a=P.shots;[a[i],a[j]]=[a[j],a[i]];saveAll();renderProj();const el=document.querySelectorAll(".shot")[j];if(el)el.scrollIntoView({block:"center"})});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;ask("למחוק את השוט?","השוט שהוספת והצילום שבו יימחקו.","מחיקה",async()=>{for(const c of P.shots[i].cells)await delClip(c.id);P.shots.splice(i,1);saveAll();renderProj()})});
@@ -884,6 +985,11 @@ function tripSheet(leaving,then,tp){const p=tp||P,i=p.info||{},today=new Date(Da
     if(!g&&!pl){toast("כתבו לפחות את הקבוצה או את היעד");return}
     p.info={group:g,date:d,dest:pl};p.at=Date.now();saveAll();$("#sheet").hidden=true;toast("הטיול נשמר ב\"הטיולים שלי\" ✓");then()};
   $("#tiNo").onclick=()=>{$("#sheet").hidden=true;if(leaving){tripAsked.add(p.pid);then()}}}
+function mapFields(i,m){const st=m.st||"mount",fl=st==="flight";
+  const sel=(f,l,opt)=>`<label class="cap"><span>${l}</span><select data-mpl="${i}" data-f="${f}">${opt?'<option value="">בלי עצירה</option>':""}${PLACES.map(p=>`<option value="${p[0]}"${m[f]===p[0]?" selected":""}>${p[1]}</option>`).join("")}</select></label>`;
+  const txt=(f,l,ph)=>`<label class="cap"><span>${l}</span><input data-map="${i}" data-f="${f}" value="${esc(m[f]||"")}" maxlength="28"${ph?` placeholder="${ph}"`:""}></label>`;
+  return `<label class="cap"><span>סוג המפה</span><select data-mapst="${i}">${MAPST.map(([v,n])=>`<option value="${v}"${v===st?" selected":""}>${n}</option>`).join("")}</select></label>`+
+    (fl?sel("pa","ממריאים מ")+sel("pc","עצירה בדרך",true)+sel("pb","נוחתים ב")+txt("km","שורה בסוף","למשל: 6 שעות טיסה"):txt("a","מאיפה")+txt("b","לאן")+txt("km","מרחק"))}
 function partLabel(sh,ci){return sh.lay==="full"?"":PN(sh.lay,ci)+", "+sh.cells[ci][0]}
 function cellSheet(si,ci){const sh=SD(si),c=P.shots[si].cells[ci];
   $("#sheetBox").innerHTML=`<h2>${esc(sh.name)}</h2>${sh.lay==="full"?"":`<p><b>${esc(partLabel(sh,ci))}</b></p>`}<p>${c.has?"כבר יש כאן צילום. אפשר להחליף אותו.":"איך להכניס את השוט?"}</p>
@@ -1123,10 +1229,10 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.6 · ${APP_DATE}</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.7 · ${APP_DATE}</b><ul><li>מפת מסלול בשבעה סוגים: הררי, מישור ושדות, מדבר, חוף ים והרים, עיר והרים, עירוני, וטיסה בין ארצות</li><li>טיסה: מפת עולם אמיתית, קו אדום ומטוס שטס מארץ לארץ, עם עצירה בדרך</li><li>ארבעה מראות חדשים לכותרות: פלח שקוף, זכוכית, פינות מצלמה ומסגרת כפולה. גם בסוף הסרטון</li></ul></div><div class="ver"><b>גרסה 0.6</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
-    <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
+    <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. מפת העולם בטיסה: Natural Earth (נחלת הכלל). השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
     <p class="small">גרסה ${VERSION} · ${APP_DATE}<br><span dir="ltr">© 2026 G.Z aLAB</span></p>`);return}
 });
 function checkUpdate(){
