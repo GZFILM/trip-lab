@@ -1,5 +1,5 @@
 /* Trip Lab service worker: network first, cached copy when offline. Raise CACHE on every publish. */
-const CACHE = "triplab-v1.0";
+const CACHE = "triplab-v1.1";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./geo/countries-110m.json"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
 self.addEventListener("activate", e => {
