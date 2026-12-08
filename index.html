@@ -63,31 +63,37 @@ h1,h2,h3{margin:0;font-weight:700}
 .phead .sub{color:var(--dim);font-size:14px}
 .prog{height:4px;background:var(--panel2);border-radius:4px;margin-top:10px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--sage);border-radius:4px}
-.shot{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:6px 14px}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.shead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tipb{flex:none;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;background:rgba(233,183,104,.12);border:1px solid rgba(233,183,104,.45);color:var(--sun);font-size:14px;font-weight:700}
+.shot.open .tipb{background:var(--sun);color:#1b160c}
+.tipbox{display:none;background:var(--panel2);border-radius:12px;padding:10px 12px}
+.shot.open .tipbox{display:block}
+.tipbox .what,.tipbox ul.parts{margin:0}
 .shot .num{font-family:var(--serif);color:var(--sun);font-weight:900;font-size:15px}
-.shot h3{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.2}
+.shot h3{font-family:var(--serif);font-size:clamp(22px,6.6vw,28px);font-weight:700;line-height:1.15}
 .shot .lay{font-size:12px;color:var(--faint);margin-top:2px}
 .shot .what{margin:6px 0 0;color:var(--dim);font-size:14px}
 .shot ul.parts{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--dim)}
 .shot ul.parts li{margin:3px 0}
 .shot ul.parts b{color:var(--text);font-weight:500}
-.shot .side{grid-row:1/3;grid-column:2}
-.frame{width:92px;aspect-ratio:9/16;border-radius:10px;background:#0a0c0b;position:relative;overflow:hidden;border:1px solid var(--line)}
-.cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#1a1f1b;border:1px dashed #3d4740;color:var(--sun);font-size:11px;font-weight:700;overflow:hidden}
+.shot .side{display:flex;justify-content:center}
+.frame{height:min(64vh,64dvh,calc((100vw - 58px)*16/9));max-height:640px;aspect-ratio:9/16;border-radius:10px;background:#0a0c0b;position:relative;overflow:hidden;border:1px solid var(--line)}
+.cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#1a1f1b;border:1px dashed #3d4740;color:var(--sun);font-size:16px;font-weight:700;overflow:hidden}
 .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cell.has{border:0}
-.cell .plus{font-size:22px;line-height:1;font-weight:400}
+.cell .plus{font-size:44px;line-height:1;font-weight:300}
 .cell .demo{position:absolute;bottom:2px;left:2px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:0 4px;border-radius:4px;font-weight:500}
-.cap{grid-column:1/3;display:flex;align-items:center;gap:8px;margin-top:6px;background:var(--panel2);border-radius:12px;padding:4px 4px 4px 10px;border:1px solid var(--line)}
+.cap{display:flex;align-items:center;gap:8px;margin-top:6px;background:var(--panel2);border-radius:12px;padding:4px 4px 4px 10px;border:1px solid var(--line)}
 .cap span{font-size:12px;color:var(--faint);white-space:nowrap;padding-right:6px}
-.cap input{flex:1;min-width:0;background:none;border:0;color:var(--text);padding:8px 4px;font-family:var(--serif);font-size:16px;font-weight:500;outline:none}
+.cap input{flex:1;min-width:0;background:none;border:0;color:var(--text);padding:8px 4px;font-family:var(--serif);font-size:19px;font-weight:500;outline:none}
 .xctl{grid-column:1/3;display:flex;gap:6px;flex-wrap:wrap}.xctl button{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}.xctl button:disabled{opacity:.35}
 .shot.extra{border-style:dashed;border-color:#4a5a4e}.addshot{width:100%;margin-top:12px;border-style:dashed;color:var(--sun)}
 .pick{display:grid;gap:8px;margin-top:12px}.pick .btn{width:100%}
 .cap select{flex:1;min-width:0;background:none;border:0;color:var(--text);padding:8px 4px;font:inherit;font-size:15px;outline:none}.cap select option{background:var(--panel)}
 .sfxplay{width:34px;height:34px;border-radius:50%;background:var(--sun);color:#1b160c;font-size:13px;flex:0 0 34px}
 .logorow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.logorow>div{flex:1;min-width:140px}.logorow img{height:44px;max-width:110px;object-fit:contain;background:#0a0c0b;border-radius:8px;padding:4px}.logorow .btn{padding:9px 12px;font-size:14px}
-.priv{grid-column:1/3;margin:2px 0 0;font-size:12.5px;color:#d9c28f}
+.priv{margin:8px 0 0;font-size:12.5px;color:#d9c28f}
 .endc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
 .endc h3{font-family:var(--serif);font-size:20px}
 .endc .cap{margin-top:8px}
@@ -119,7 +125,7 @@ h1,h2,h3{margin:0;font-weight:700}
 .minimap i{background:rgba(255,255,255,.25);border-radius:2px}
 .minimap i.on{background:var(--sun)}
 .rotwarn{position:absolute;inset:auto 10px 10px 10px;z-index:4;background:rgba(233,183,104,.95);color:#1b160c;font-weight:800;text-align:center;padding:10px;border-radius:12px;font-size:16px;pointer-events:none}
-.hz .frame{width:150px;aspect-ratio:16/9}
+.hz .frame{height:auto;width:100%;max-width:600px;aspect-ratio:16/9}
 .hz .pwrap{aspect-ratio:16/9;height:auto;width:min(calc(100vw - 32px),calc(58vh*16/9))}
 .hz .done video{aspect-ratio:16/9;height:auto;width:min(calc(100vw - 32px),calc(56vh*16/9))}
 @media (orientation:landscape) and (max-height:560px){#cam{display:grid;grid-template-columns:1fr 130px;grid-template-rows:auto 1fr auto}#cam .ovtop{grid-column:1/3;padding-top:6px;padding-bottom:2px}#cam .stagewrap{grid-column:1;grid-row:2}#cam .camhint{grid-column:1;grid-row:3;font-size:12px;padding:4px 10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:none}#cam .camhint .pv{display:none}#cam .camctl,#cam .review{grid-column:2;grid-row:2/4;flex-direction:column;justify-content:center;gap:14px;padding:6px}#cam .review .btn{flex:0 0 auto}}
@@ -208,10 +214,10 @@ h1,h2,h3,.brand,.shot .num,.cap input{font-synthesis:none}
 .splash.out{opacity:0;pointer-events:none}
 .splash::before,.splash::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000}
 .splash::before{top:0;border-bottom:1px solid rgba(233,183,104,.4)}.splash::after{bottom:0;border-top:1px solid rgba(233,183,104,.4)}
-.splash .lockup{display:flex;flex-direction:column;align-items:flex-end;direction:ltr;position:relative}
+.splash .lockup{display:flex;flex-direction:column;align-items:flex-start;direction:ltr;position:relative}
 .splash .mark{font-family:var(--serif);font-size:clamp(56px,16vw,140px);letter-spacing:.06em;line-height:1;direction:ltr;color:var(--text);text-shadow:0 0 34px rgba(233,183,104,.35);animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
 .splash .mark b{font-weight:400;color:var(--sun)}
-.splash .soon{font-family:var(--serif);font-size:clamp(17px,4.4vw,28px);line-height:1;letter-spacing:.12em;color:#16130b;background:linear-gradient(180deg,#f3c57d,#dda14c);padding:.28em .6em .32em;border-radius:4px;margin-top:.35em;margin-right:.1em;box-shadow:0 0 26px rgba(233,183,104,.28);animation:fade .8s .9s both}
+.splash .soon{font-family:var(--serif);font-size:clamp(17px,4.4vw,28px);line-height:1;letter-spacing:.12em;color:#16130b;background:linear-gradient(180deg,#f3c57d,#dda14c);padding:.28em .6em .32em;border-radius:4px;margin-top:.35em;margin-left:.1em;box-shadow:0 0 26px rgba(233,183,104,.28);animation:fade .8s .9s both}
 .splash .tagline{font-family:var(--serif);font-size:clamp(19px,5.2vw,30px);color:var(--text);text-align:center;margin-top:18px;white-space:nowrap;position:relative;animation:fade .9s 1.4s both}
 .splash .tagline em{font-style:normal;color:var(--sun)}
 .splash .copy{font-size:11.5px;color:var(--faint);letter-spacing:.04em;text-align:center;position:relative;animation:fade .8s 1.5s both}
@@ -232,10 +238,10 @@ body.atgate .top{position:absolute;left:0;right:0;background:transparent;border-
 @keyframes drift{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
 .gate::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(75% 34% at 50% 45%,rgba(15,18,16,.86),rgba(15,18,16,.3) 100%),linear-gradient(to bottom,rgba(15,18,16,.55) 0,rgba(15,18,16,.12) 22%,rgba(15,18,16,.62) 48%,var(--bg) 66%)}
 .gatein{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:84px 16px calc(var(--sb) + 10px)}
-.gate .lockup{display:flex;flex-direction:column;align-items:flex-end;direction:ltr}
+.gate .lockup{display:flex;flex-direction:column;align-items:flex-start;direction:ltr}
 .gate .mark{font-family:var(--serif);font-weight:400;font-size:clamp(64px,20.5vw,132px);letter-spacing:.05em;line-height:.9;color:var(--text);text-shadow:0 3px 22px #000,0 0 40px rgba(233,183,104,.4)}
 .gate .mark b{font-weight:400;color:var(--sun)}
-.gate .soon{font-family:var(--serif);font-size:clamp(16px,4.4vw,26px);line-height:1;letter-spacing:.12em;color:#16130b;background:linear-gradient(180deg,#f3c57d,#dda14c);padding:.28em .6em .32em;border-radius:4px;margin:.35em .1em 0 0}
+.gate .soon{font-family:var(--serif);font-size:clamp(16px,4.4vw,26px);line-height:1;letter-spacing:.12em;color:#16130b;background:linear-gradient(180deg,#f3c57d,#dda14c);padding:.28em .6em .32em;border-radius:4px;margin:.35em 0 0 .1em}
 .gtag{margin:0 0 10px;padding:3px 14px;border-radius:99px;background:rgba(15,18,16,.72);font-family:var(--serif);font-size:clamp(18px,5.2vw,24px);text-align:center;white-space:nowrap;text-shadow:0 2px 10px #000}
 .gtag em{font-style:normal;color:var(--sun)}
 .doors{width:100%;display:grid;gap:12px}
@@ -339,7 +345,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-x,3);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const VERSION="0.5",APP_DATE="6/12/2026";
+const VERSION="0.6",APP_DATE="6/12/2026";
 const APP_URL=location.origin+location.pathname;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IOS_SAFARI=IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
@@ -814,12 +820,12 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
   const n=P.shots.length,done=P.shots.filter(s=>s.cells.every(c=>c.has)).length,S=segs(P);
   $("#view").innerHTML=`<button class="back" id="backHome">→ חזרה</button>
     <div class="phead"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.tag)} · ${n} שוטים · סרטון של ${mmss(projDur(P))}${t.temp?" · תבנית זמנית":""}</div><div class="seg raproj" style="margin-top:10px"><button data-ra="v" class="${HZ()?"":"on"}">▯ לאורך · אינסטגרם</button><button data-ra="h" class="${HZ()?"on":""}">▭ לרוחב · יוטיוב</button></div><div class="tinfo">${P.info?`<span><b>${esc(tripName(P))}</b>${P.info.date?" · "+fmtDate(P.info.date):""}</span><button class="linkbtn" id="tripEdit">✎ שינוי</button>`:`<button class="linkbtn" id="tripEdit">שמירת הטיול: קבוצה, תאריך ויעד</button>`}</div><div class="prog"><i style="width:${done/n*100}%"></i></div>
-    <div class="small" style="margin-top:6px">צולמו ${done} מתוך ${n}. אפשר לצלם בכל סדר. לוחצים על המסגרת כדי לצלם.</div></div>
+    <div class="small" style="margin-top:6px">צולמו ${done} מתוך ${n}. אפשר לצלם בכל סדר. לוחצים על המסגרת כדי לצלם, ועל 💡 טיפ כדי לראות מה כדאי לצלם.</div></div>
     ${localStorage.getItem("triplab.privacyOk")?"":`<div class="note warm"><button class="x" id="privOk">הבנתי</button><b>לפני שמצלמים אנשים:</b> נוף, גב וידיים כברירת מחדל. פנים רק באישור, וילדים רק באישור של ההורים.</div>`}
-    ${P.shots.map((ps,i)=>{const sh=SD(i);return `<article class="shot${sh.extra?" extra":""}"><div><span class="num">${String(i+1).padStart(2,"0")}${sh.extra?" · נוסף":""}</span><h3>${esc(sh.name)}</h3><div class="lay">${sh.tl?"טיימלאפס":sh.selfie?"סלפי עם קול":sh.talk?"מדברים, עם קול":LAYNAME[sh.lay]} · ${VOICE(sh)?(ps.cells[0].has?shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון":"עד 8 שנ׳ בסרטון"):sh.d+" שנ׳ בסרטון"}</div>
-      ${sh.lay==="full"?`<p class="what">${esc(sh.what)}</p>`:`<ul class="parts">${sh.cells.map((c,ci)=>`<li><b>${PN(sh.lay,ci)}, ${esc(c[0])}:</b> ${esc(c[1])}</li>`).join("")}</ul>`}</div>
+    ${P.shots.map((ps,i)=>{const sh=SD(i);return `<article class="shot${sh.extra?" extra":""}"><div class="shead"><div><span class="num">${String(i+1).padStart(2,"0")}${sh.extra?" · נוסף":""}</span><h3>${esc(sh.name)}</h3></div><button class="tipb" data-tip aria-label="טיפ: מה לצלם">💡 טיפ</button></div><div class="tipbox"><div class="lay" style="margin:0 0 6px">${sh.tl?"טיימלאפס":sh.selfie?"סלפי עם קול":sh.talk?"מדברים, עם קול":LAYNAME[sh.lay]} · ${VOICE(sh)?(ps.cells[0].has?shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון":"עד 8 שנ׳ בסרטון"):sh.d+" שנ׳ בסרטון"}</div>
+      ${sh.lay==="full"?`<p class="what">${esc(sh.what)}</p>`:`<ul class="parts">${sh.cells.map((c,ci)=>`<li><b>${PN(sh.lay,ci)}, ${esc(c[0])}:</b> ${esc(c[1])}</li>`).join("")}</ul>`}
+      ${sh.people?`<p class="priv">אנשים בשוט: מהגב או ידיים. פנים רק באישור.</p>`:""}</div>
       <div class="side"><div class="frame">${ps.cells.map((c,ci)=>cellBtn(t,i,ci,c,sh.lay)).join("")}</div></div>
-      ${sh.people?`<p class="priv">אנשים בשוט: מהגב או ידיים. פנים רק באישור.</p>`:""}
       <label class="cap"><span>כותרת</span><input data-cap="${i}" value="${esc(ps.cap)}" placeholder="בלי כותרת" maxlength="60"></label>
       ${sh.map?[["a","מאיפה"],["b","לאן"],["km","מרחק"]].map(([f,l])=>`<label class="cap"><span>${l}</span><input data-map="${i}" data-f="${f}" value="${esc((ps.cells[0].map||{})[f]||"")}" maxlength="28"></label>`).join(""):""}
       <label class="cap"><span>אפקט סאונד</span><select data-sfx="${i}">${SFX_LIST.map(([k,n])=>`<option value="${k}"${(ps.sfx||"")===k?" selected":""}>${n}</option>`).join("")}</select><button class="sfxplay" data-sfxp="${i}" aria-label="השמעה">▶</button></label>
@@ -846,6 +852,7 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
   document.querySelectorAll("[data-sfx]").forEach(sel=>sel.onchange=()=>{P.shots[+sel.dataset.sfx].sfx=sel.value;saveAll();if(sel.value)previewSfx(sel.value)});
   document.querySelectorAll("[data-sfxp]").forEach(b=>b.onclick=()=>{const k=P.shots[+b.dataset.sfxp].sfx;if(k)previewSfx(k);else toast("בוחרים קודם אפקט מהרשימה")});
   $("#addShot").onclick=addShotSheet;
+  document.querySelectorAll("[data-tip]").forEach(b=>b.onclick=()=>b.closest(".shot").classList.toggle("open"));
   document.querySelectorAll("[data-cap]").forEach(inp=>inp.oninput=()=>{P.shots[+inp.dataset.cap].cap=inp.value;saveAll()});
   document.querySelectorAll("[data-end]").forEach(inp=>inp.oninput=()=>{P.end[+inp.dataset.end]=inp.value;saveAll()});
   const dOn=$("#demoOn");if(dOn)dOn.onclick=()=>{P.shots.forEach((s,i)=>s.cells.forEach((c,ci)=>{if(!c.has)Object.assign(c,{has:true,kind:"demo",seed:i*3+ci,dur:5,thumb:demoThumb(i*3+ci)})}));saveAll();renderProj();toast("השוטים החסרים מולאו בציורים. עכשיו ▶ צפייה וייצוא.")};
@@ -1092,7 +1099,7 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.5 · ${APP_DATE}</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 0.6 · ${APP_DATE}</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
     <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
