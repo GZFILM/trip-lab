@@ -103,6 +103,15 @@ h1,h2,h3{margin:0;font-weight:700}
 .lenrow b{min-width:86px;text-align:center;font-size:16px}
 .capt span{color:var(--sun)}
 .design{margin-top:12px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.days{margin-bottom:12px}
+.dchips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.dchips::-webkit-scrollbar{display:none}
+.dchips button{flex:none;position:relative;min-width:78px;max-width:130px;padding:8px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;gap:1px;text-align:center}
+.dchips b{font-size:16px;font-weight:700}.dchips small{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:16px}
+.dchips .on{border-color:var(--sun);background:rgba(233,183,104,.16)}.dchips .on b{color:var(--sun)}
+.dchips i{position:absolute;top:6px;left:6px;width:7px;height:7px;border-radius:50%;background:var(--sun)}
+.dchips .new{border-style:dashed;min-width:96px}
+.dsc{margin-top:10px}.dsc>span{font-size:13px;color:var(--dim)}.dsc .seg{justify-content:flex-start;margin:6px 0}.dsc .seg button{padding:9px 12px;font-size:14px}.seg button:disabled{opacity:.4}
+#dayDel{margin-top:8px}
 .design .dhead{font-family:var(--serif);font-size:17px;margin-bottom:2px}
 .dgrid{display:flex;gap:10px;align-items:flex-start}
 .dctl{flex:1;min-width:0}
@@ -368,6 +377,7 @@ body.atgate .brand{visibility:hidden}
   <div class="pbar" id="pbar"><i id="pbarI"></i></div>
   <div class="shotnav" id="shotNav"></div>
   <div class="opts">
+    <div class="row" id="scopeRow" hidden><span>מה בסרטון</span><div class="seg" id="scopeSeg"></div></div>
     <div class="row"><span>צורה</span><div class="seg" id="raSeg"><button data-v="v">לאורך · אינסטגרם</button><button data-v="h">לרוחב · יוטיוב</button></div></div>
     <div class="row"><span>איכות</span><div class="seg" id="qSeg"><button data-v="sd">רגילה</button><button data-v="hd">גבוהה</button></div></div>
     <div class="row mus"><span>מוזיקה</span><div class="seg" id="musSeg"></div></div>
@@ -405,7 +415,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-x,3);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const VERSION="1.8",APP_DATE="13/12/2026";
+const VERSION="1.9",APP_DATE="13/12/2026";
 const APP_URL=location.origin+location.pathname;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IOS_SAFARI=IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
@@ -439,6 +449,14 @@ const TEMPLATES=[
    {lay:"full",d:2.8,name:"הפסקת קפה",what:"הגזייה, הכוס, הידיים. מקרוב, עם האדים.",cap:"קפה של שביל"},
    {lay:"split4",d:3.6,name:"ארבעה רגעים",cells:[["שמיים","עננים, ציפור, ענפים מלמטה."],["מים","מעיין, נחל, גל או טיפה."],["צל","הצל של המטיילים על השביל."],["צעדים","נעליים הולכות, מלמעלה."]],cap:""},
    {lay:"full",d:3,name:"סוף היום",what:"השמש יורדת, או האור האחרון על ההר. יציב, ומחכים שנייה לפני שעוצרים.",cap:"וזה עוד לא הסוף"}]},
+ {id:"diary",diary:true,name:"יומן טיול",tag:"יום אחרי יום",color:"#8fb0c9",desc:"כל יום חמישה רגעים. בסוף יוצא סרטון של יום, או של כל הטיול.",
+  end:["הדרך ממשיכה","עומר זיו · טיולים וטרקים","letswalk.co.il"],
+  shots:[
+   {lay:"full",d:3,name:"פותחים את היום",what:"הדבר הראשון שרואים בבוקר: החלון, הרחוב, האוהל, הים. יציב. מספר היום, המקום והתאריך נכתבים על השוט הזה לבד.",cap:""},
+   {lay:"full",d:3,name:"המקום של היום",what:"איפה הייתם היום, רחב ויציב: הנוף, השוק, המקדש, השביל.",cap:""},
+   {lay:"full",d:2.6,name:"מקרוב",what:"פרט אחד שיזכיר לכם את היום: אוכל ברחוב, כרטיס רכבת, ידיים, מרקם. קרוב מאוד.",cap:""},
+   {lay:"full",d:3,star:true,name:"הרגע של היום",people:true,what:"הרגע שתספרו עליו בבית. הוא זה שנכנס לתקציר של כל הטיול, יחד עם המשפט שתכתבו מתחתיו.",cap:""},
+   {lay:"full",d:5,selfie:true,name:"מילה לסוף היום",what:"המצלמה הקדמית נפתחת לבד. בערב, במקום שקט, אומרים ליומן משפט או שניים: מה קרה היום ומה לא תשכחו. עד 15 שניות, והקול נכנס חזק.",cap:""}]},
  {id:"after",name:"אחרי הטיול",tag:"סיכום",color:"#c98b6b",desc:"הרגעים הטובים מהטיול בסרטון אחד. אפשר גם מצילומים שכבר בגלריה.",
   end:["הטיול הבא כבר מחכה","עומר זיו · טיולים וטרקים","letswalk.co.il"],
   shots:[
@@ -513,7 +531,8 @@ const LAYNAME={full:"מסך מלא",split2:"מסך מפוצל לשניים",spli
 const PARTNAME={split2:["למעלה","למטה"],split4:["ימין למעלה","שמאל למעלה","ימין למטה","שמאל למטה"]};
 const tplDur=t=>t.shots.reduce((a,s)=>a+s.d,0)+END_D;
 /* each project keeps its own shot list: def = index of a template shot, or an object for a shot Omer added */
-function SD(i,p){p=p||P;const s=p.shots[i];return s.def&&typeof s.def==="object"?s.def:TPL[p.tid].shots[s.def!=null?s.def:i]}
+const SP=(s,i,tid)=>s.def&&typeof s.def==="object"?s.def:TPL[tid].shots[s.def!=null?s.def:i];
+function SD(i,p){p=p||P;return SP(p.shots[i],i,p.tid)}
 const SELFIE_MAX=15,SHOT_MAX=15;
 const VOICE=sh=>!!(sh&&(sh.selfie||sh.talk));
 const trimLen=c=>c&&c.has&&c.kind==="video"&&c.tin!=null&&c.tout>c.tin?c.tout-c.tin:0;
@@ -534,14 +553,26 @@ const EXTRA={full:{lay:"full",d:3,name:"שוט נוסף",what:"כל רגע טו�
 
 /* ============ STORAGE ============ */
 const LS="triplab.projects";
-let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){PR={}}
+let PR={};try{PR=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){PR={}}Object.values(PR).forEach(dayLink);
 let P=null;
 function saveAll(){if(P)P.at=Date.now();try{localStorage.setItem(LS,JSON.stringify(PR))}catch(e){toast("אין מקום לשמור בטלפון.")}}
-function newProj(tid){const t=TPL[tid],st=Date.now().toString(36);
-  return{pid:tid+"-"+st,at:Date.now(),tid,shots:t.shots.map((sh,i)=>({def:i,cap:sh.cap||"",cells:LAY[sh.lay].map((_,ci)=>({id:`${tid}-${i}-${ci}-${st}`,has:false}))})),end:[...t.end],music:"none",field:true,q:"sd"}}
+function newProj(tid){const t=TPL[tid],st=Date.now().toString(36),p={pid:tid+"-"+st,at:Date.now(),tid,end:[...t.end],music:"none",field:true,q:"sd"};
+  if(t.diary){p.days=[newDay(tid,todayISO())];p.day=0;return dayLink(p)}p.shots=newShots(tid,st);return p}
+function newShots(tid,st){return TPL[tid].shots.map((sh,i)=>({def:i,cap:sh.cap||"",cells:LAY[sh.lay].map((_,ci)=>({id:`${tid}-${i}-${ci}-${st}`,has:false}))}))}
+/* ---- travel diary: p.days = [{date,place,shots}], p.day = the open day, p.shots reads the open day (so every screen works on it) ---- */
+const todayISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const nextISO=d=>{const x=new Date(d+"T12:00:00Z");if(isNaN(x))return todayISO();x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)};
+function newDay(tid,date){return{date,place:"",shots:newShots(tid,Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36))}}
+function dayLink(p){if(p&&p.days)Object.defineProperty(p,"shots",{configurable:true,enumerable:false,get(){return(this.days[this.day]||this.days[0]).shots}});return p}
+const allShots=p=>p.days?p.days.flatMap(d=>d.shots):p.shots;
+const scopeOf=p=>p.days?p.scope||"day":"day";
+const dayDM=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?`${+m[3]}/${+m[2]}`:""};
+/* the date of the next day: today if the diary is behind, else the day after the last one */
+const nextDate=p=>{const l=p.days[p.days.length-1].date,t=todayISO();return l&&t<=l?nextISO(l):t};
+const dayShot=d=>d.shots.filter(s=>s.cells.some(c=>c.has&&c.kind!=="demo")).length;
 /* a trip = one project. A template keeps one unnamed draft; once the trip gets a group, date and place it is saved under "הטיולים שלי" */
 const draftOf=tid=>Object.values(PR).find(p=>p.tid===tid&&!p.info&&!realShots(p));
-const realShots=p=>p.shots.reduce((a,s)=>a+s.cells.filter(c=>c.has&&c.kind!=="demo"&&c.kind!=="map").length,0);
+const realShots=p=>allShots(p).reduce((a,s)=>a+s.cells.filter(c=>c.has&&c.kind!=="demo"&&c.kind!=="map").length,0);
 const tripName=p=>p.info?[p.info.group,p.info.dest].filter(Boolean).join(" · ")||TPL[p.tid].name:TPL[p.tid].name;
 const fmtDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");return m?`${+m[3]}/${+m[2]}/${m[1]}`:""};
 function proj(tid){let p=draftOf(tid);if(!p){p=newProj(tid);PR[p.pid]=p}return fix(p)}
@@ -635,8 +666,12 @@ async function tidyMp4(blob,cover){
   return{blob:new Blob([ftyp,build(head),be(size+8),asc("mdat"),...chunks.map(c=>u8.subarray(c.off,c.off+c.size))],{type:"video/mp4"}),dur,phone:T.every(t=>t.video?/^avc/.test(codec(t)):codec(t)==="mp4a")}}
 
 /* ============ DRAWING ============ */
-function segs(p){const t=TPL[p.tid];let t0=0;const out=[];
-  p.shots.forEach((ps,i)=>{const sh=SD(i,p);if(!ps.cells.some(c=>c.has))return;const d=shotD(sh,ps);out.push({kind:"shot",i,sh,ps,t0,d});t0+=d});
+function segs(p,scope){let t0=0;const out=[],add=(ps,i,x,mx)=>{const sh=SP(ps,i,p.tid);if(!ps.cells.some(c=>c.has))return false;const d=Math.min(mx||99,shotD(sh,ps));out.push({kind:"shot",i,sh,ps,t0,d,...x});t0+=d;return true};
+  if(!p.days)p.shots.forEach((ps,i)=>add(ps,i));
+  else{scope=scope||scopeOf(p);p.days.forEach((dy,k)=>{if(scope==="day"&&dy!==(p.days[p.day]||p.days[0]))return;let first=true;const st=()=>first?{stamp:{n:k+1,place:dy.place,date:dy.date},day:k}:{day:k};
+    /* the short film of the whole trip: one shot a day, the moment of the day (or the first one that was shot) */
+    if(scope==="short"){const ok=j=>j>=0&&dy.shots[j].cells.some(c=>c.has);let j=dy.shots.findIndex((x,i)=>SP(x,i,p.tid).star);if(!ok(j))j=dy.shots.findIndex(x=>x.cells.some(c=>c.has));if(j>=0)add(dy.shots[j],j,st(),VOICE(SP(dy.shots[j],j,p.tid))?6:3.5);return}
+    dy.shots.forEach((ps,i)=>{if(add(ps,i,st()))first=false})})}
   if(out.length)out.push({kind:"end",t0,d:END_D});return out}
 const totalOf=S=>S.length?S[S.length-1].t0+S[S.length-1].d:0;
 const segAt=(S,t)=>{for(let i=S.length-1;i>=0;i--)if(t>=S[i].t0)return i;return 0};
@@ -769,7 +804,12 @@ function drawCell(ctx,c,x,y,w,h,lt,d,k){
 function drawShot(ctx,W,H,s,lt,withCap){const k=Math.min(W,H)/720,R=LAYOF(s.sh.lay),g=s.sh.lay==="full"?0:3*k,stag=s.sh.lay==="split4"?.16:.3;
   R.forEach((r,ci)=>{const a=clamp((lt-ci*stag)/.28,0,1);if(a<=0)return;ctx.globalAlpha=ease(a);
     drawCell(ctx,s.ps.cells[ci],r[0]*W+g,r[1]*H+g,r[2]*W-2*g,r[3]*H-2*g,lt,s.d,k);ctx.globalAlpha=1});
-  if(withCap)caption(ctx,W,H,s,lt)}
+  if(withCap){caption(ctx,W,H,s,lt);if(s.stamp)drawStamp(ctx,W,H,s,lt)}}
+function drawStamp(ctx,W,H,s,lt){if(P.tstyle==="none")return;const a=ease(clamp((lt-.15)/.45,0,1))*clamp((s.d-lt)/.25,0,1);if(a<=0)return;const k=Math.min(W,H)/720,f=FONTS[FONT()],map=!!s.sh.map,y=map?H*.84:HZ()?H*.17:H*.16,m=s.stamp;
+  ctx.save();ctx.globalAlpha=a;if(!map){const g=ctx.createLinearGradient(0,0,0,H*.36);g.addColorStop(0,"rgba(0,0,0,.5)");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.36)}
+  ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=map?0:18*k;ctx.fillStyle=map?"#2b241a":"#fff";ctx.font=f.css(66*k*f.k,false);ctx.fillText("יום "+m.n,W/2,y);
+  ctx.shadowBlur=0;ctx.fillStyle="#e9b768";const lw=64*k*ease(clamp((lt-.4)/.5,0,1));ctx.fillRect(W/2-lw/2,y+46*k,lw,3*k);
+  const sub=[(m.place||"").trim(),dayDM(m.date)].filter(Boolean).join(" · ");if(sub){let z=34*k*f.k;ctx.font=f.css(z,false);const mw=ctx.measureText(sub).width;if(mw>W*.86){z*=W*.86/mw;ctx.font=f.css(z,false)}ctx.shadowBlur=map?0:14*k;ctx.fillStyle=map?"#2b241a":"#fff";ctx.fillText(sub,W/2,y+80*k)}ctx.restore()}
 function caption(ctx,W,H,s,lt){const txt=(s.ps.cap||"").trim();if(!txt||P.tstyle==="none")return;const k=Math.min(W,H)/720,big=s.i===0&&!s.sh.map,full=s.sh.lay==="full",onMap=!!s.sh.map;
   const a=clamp((lt-.25)/.5,0,1)*clamp((s.d-lt)/.25,0,1);if(a<=0)return;
   const st=P.tstyle||"clean",fo=FONTS[FONT()],size=(big?74:54)*k*fo.k;ctx.save();ctx.font=fo.css(size,false);ctx.direction="rtl";ctx.textAlign="center";ctx.textBaseline="middle";
@@ -845,7 +885,7 @@ function drawEnd(ctx,W,H,lt,d,end){const k=Math.min(W,H)/720;ctx.save();ctx.fill
 async function pjPreview(si){const cv=$("#pjPrev");if(!cv||!P)return;const hz=HZ(),W=hz?640:360,H=hz?360:640;if(cv.width!==W){cv.width=W;cv.height=H}
   if(si==null||!(P.shots[si]&&(P.shots[si].cap||"").trim())||SD(si).map)si=P.shots.findIndex((p,i)=>(p.cap||"").trim()&&!SD(i).map);
   const ps0=si>=0?P.shots[si]:{cap:"כותרת לדוגמה",cells:[]},sh=si>=0?SD(si):{lay:"full",d:3},real=ps0.cells.some(c=>c.has&&c.kind!=="demo");
-  const ps=real?ps0:{...ps0,cells:[{has:true,kind:"demo",seed:(si>=0?si:0)*3}]},seg={kind:"shot",i:Math.max(0,si),sh:real?sh:{...sh,lay:"full",map:false},ps,t0:0,d:Math.max(2.4,shotD(sh,ps0))};
+  const ps=real?ps0:{...ps0,cells:[{has:true,kind:"demo",seed:(si>=0?si:0)*3}]},seg={kind:"shot",i:Math.max(0,si),sh:real?sh:{...sh,lay:"full",map:false},ps,t0:0,d:Math.max(2.4,shotD(sh,ps0))};if(P.days&&seg.i===0){const dy=P.days[P.day];seg.stamp={n:P.day+1,place:dy.place,date:dy.date};if(si<0)seg.ps={...ps,cap:""}}
   const n=(pjPreview.n=(pjPreview.n||0)+1);await fontsReady;if(real)try{await Player.prep([seg])}catch(e){}if(n!==pjPreview.n)return;drawFrame(cv.getContext("2d"),W,H,[seg],1.4)}
 function drawFrame(ctx,W,H,S,t){ctx.globalAlpha=1;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);if(!S.length)return;
   const T=totalOf(S),i=segAt(S,t),s=S[i];
@@ -927,12 +967,14 @@ const sndOn=(ps,sh)=>ps.snd?ps.snd==="on":(VOICE(sh)||P.field!==false);
 async function renderAudio(S,T){const sr=48000,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(2,Math.ceil(sr*(T+.4)),sr);
   const hasMus=P.music&&P.music!=="none"&&(MUSIC[P.music]||TRACKS[P.music]||P.music==="mine");
   const fieldBus=limiter(oc);fieldBus.threshold.value=-3;fieldBus.connect(oc.destination);
-  for(const s of S){if(s.kind!=="shot"||!sndOn(s.ps,s.sh))continue;const c=s.ps.cells.find(x=>x.has&&x.kind==="video");const buf=await audioOf(c);if(!buf)continue;
-    const src=oc.createBufferSource();src.buffer=buf;const rate=c.rate||1;src.playbackRate.value=rate;const g=oc.createGain(),lv=fieldGain(buf,c,s)*(VOICE(s.sh)?1.1:hasMus?.55:1),e=s.t0+s.d;
+  for(const s of S){if(s.kind!=="shot"||!sndOn(s.ps,s.sh))continue;const c=s.ps.cells.find(x=>x.has&&x.kind==="video");let buf=await audioOf(c);if(!buf)continue;
+    const src=oc.createBufferSource();const rate=c.rate||1;src.playbackRate.value=rate;const g=oc.createGain(),lv=fieldGain(buf,c,s)*(VOICE(s.sh)?1.1:hasMus?.55:1),e=s.t0+s.d;
     /* each shot's sound starts a little early and ends a little late, with soft fades: the shots overlap instead of leaving a gap */
-    const pre=Math.min(.08,s.t0,(c.off||0)/rate),a0=s.t0-pre,post=.12;
+    const pre=Math.min(.08,s.t0,(c.off||0)/rate),a0=s.t0-pre,post=.12;let at=Math.max(0,(c.off||0)-pre*rate);
+    /* a long film keeps only the part of the sound it uses */
+    if(S.length>12){const sr0=buf.sampleRate,f0=Math.floor(at*sr0),n=Math.max(1,Math.min(buf.length-f0,Math.ceil((s.d+pre+post)*rate*sr0))),cut=oc.createBuffer(buf.numberOfChannels,n,sr0);for(let h=0;h<buf.numberOfChannels;h++)cut.getChannelData(h).set(buf.getChannelData(h).subarray(f0,f0+n));auds.delete(c.id);at=0;buf=cut}
     g.gain.setValueAtTime(0,a0);g.gain.linearRampToValueAtTime(lv,s.t0+.08);g.gain.setValueAtTime(lv,Math.max(s.t0+.08,e-.04));g.gain.linearRampToValueAtTime(0,e+post);
-    g.connect(fieldBus);src.connect(g);try{src.start(a0,Math.max(0,(c.off||0)-pre*rate),(s.d+pre+post)*rate)}catch(e){}}
+    src.buffer=buf;g.connect(fieldBus);src.connect(g);try{src.start(a0,at,(s.d+pre+post)*rate)}catch(e){}}
   const sfxBus=limiter(oc);sfxBus.connect(oc.destination);
   for(const s of S){if(s.kind!=="shot"||!s.ps.sfx||!SFX[s.ps.sfx])continue;const g=oc.createGain(),e=s.t0+s.d,lv=sfxGain(s.ps.sfx,hasMus)*(VOICE(s.sh)?.35:1);
     g.gain.setValueAtTime(0,s.t0);g.gain.linearRampToValueAtTime(lv,s.t0+.08);g.gain.setValueAtTime(lv,e-.15);g.gain.linearRampToValueAtTime(0,e);g.connect(sfxBus);try{SFX[s.ps.sfx](oc,g,s.t0,s.d)}catch(err){console.error(err)}}
@@ -940,16 +982,26 @@ async function renderAudio(S,T){const sr=48000,OC=window.OfflineAudioContext||wi
   return await new Promise((res,rej)=>{const pr=oc.startRendering();if(pr&&pr.then)pr.then(res,rej);else oc.oncomplete=e=>res(e.renderedBuffer)})}
 
 /* ============ PLAYER ============ */
+/* where a clip starts and how fast it runs, for a shot of d seconds */
+function clipIn(c,d){const dur=c.dur||5;if(trimLen(c)){c.off=c.tin;const L=c.tout-c.tin;c.rate=L<d-.05?Math.max(.5,L/d):1}else{c.off=dur-d>.6?.3:0;c.rate=dur-c.off<d-.05?Math.max(.5,(dur-c.off)/d):1}}
 const Player={vids:new Map(),imgs:new Map(),run:null,
   vid(id){let v=this.vids.get(id);if(!v){v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";this.vids.set(id,v)}return v},
+  ready:new Set(),lazy:false,chain:Promise.resolve(),nearN:0,
+  drop(id){const v=this.vids.get(id);if(v){v.pause();v.removeAttribute("src");v.load();this.vids.delete(id)}this.imgs.delete(id)},
+  async load(S,i){const keep=new Set(S.flatMap(s=>s.kind==="shot"?s.ps.cells.map(c=>c.id):[]));for(const id of [...this.vids.keys(),...this.imgs.keys()])if(!keep.has(id))this.drop(id);
+    this.lazy=S.length>12;if(!this.lazy)return this.prep(S);this.ready.clear();await this.near(S,i||0)},
+  near(S,i){const n=++this.nearN;return this.chain=this.chain.then(async()=>{if(n!==this.nearN)return;const win=[i,i+1,i+2,...(S[i]&&S[i].kind==="end"?[i-1]:[])].filter(j=>S[j]&&S[j].kind==="shot"),hold=new Set([...win,i-1].flatMap(j=>S[j]&&S[j].kind==="shot"?S[j].ps.cells.map(c=>c.id):[]));
+    for(const id of [...this.vids.keys(),...this.imgs.keys()])if(!hold.has(id)){this.drop(id);this.ready.delete(id)}
+    for(const j of win){const id=S[j].ps.cells[0].id;if(this.ready.has(id))continue;await this.prep([S[j]]);this.ready.add(id)}}).catch(e=>console.error("near",e))},
   async prep(S){if(S.some(s=>s.kind==="shot"&&s.ps.cells.some(c=>c.map&&c.map.st==="flight")))await loadWorld();for(const s of S){if(s.kind!=="shot")continue;for(const c of s.ps.cells){if(!c.has)continue;
       if(c.kind==="image"){if(!this.imgs.has(c.id)){const u=await clipURL(c.id);if(u)try{this.imgs.set(c.id,await loadImg(u))}catch(e){}}continue}
       if(c.kind!=="video")continue;const u=await clipURL(c.id);if(!u)continue;const v=this.vid(c.id);if(v.dataset.u!==u){v.src=u;v.dataset.u=u}await meta(v);
-      const dur=c.dur||5;if(trimLen(c)){c.off=c.tin;const L=c.tout-c.tin;c.rate=L<s.d-.05?Math.max(.5,L/s.d):1}else{c.off=dur-s.d>.6?.3:0;c.rate=dur-c.off<s.d-.05?Math.max(.5,(dur-c.off)/s.d):1}v.playbackRate=c.rate;await seek(v,c.off)}}},
+      clipIn(c,s.d);v.playbackRate=c.rate;await seek(v,c.off)}}},
   stop(){if(this.run)this.run.stop()},
   async play({record=null,cv,onTime,from=0}={}){
     this.stop();await fontsReady;const S=segs(P),T=totalOf(S);if(!S.length)return{done:false};
-    await this.prep(S);const ac=audioCtx();try{await ac.resume()}catch(e){}
+    await this.load(S,record?0:segAt(S,clamp(from,0,T-.2)));const ac=audioCtx();try{await ac.resume()}catch(e){}
+    if(this.lazy){for(const s of S)if(s.kind==="shot")for(const c of s.ps.cells)if(c.has&&c.kind==="video")clipIn(c,s.d)}
     const buf=await renderAudio(S,T);const W=cv.width,H=cv.height,ctx=cv.getContext("2d");
     const master=ac.createGain();master.connect(ac.destination);
     let rec=null,chunks=[],mime="";
@@ -967,7 +1019,7 @@ const Player={vids:new Map(),imgs:new Map(),run:null,
         if(t>=T){drawFrame(ctx,W,H,S,T-.001);onTime&&onTime(T,T);end(true);return}
         if(t<from){drawFrame(ctx,W,H,S,from);id=requestAnimationFrame(loop);return}
         const i=segAt(S,t),s=S[i];
-        if(i!==cur){cur=i;if(s.kind==="shot"){playing.forEach(v=>v.pause());playing=[];
+        if(i!==cur){cur=i;if(this.lazy)this.near(S,i);if(s.kind==="shot"){playing.forEach(v=>v.pause());playing=[];
             const into=t-s.t0;for(const c of s.ps.cells){if(c.has&&c.kind==="video"){const v=this.vids.get(c.id);if(v){v.playbackRate=c.rate||1;if(into>.12)try{v.currentTime=(c.off||0)+into*(c.rate||1)}catch(e){}v.play().catch(()=>{});playing.push(v)}}}}}
         drawFrame(ctx,W,H,S,t);onTime&&onTime(t,T);id=requestAnimationFrame(loop)};
       id=requestAnimationFrame(loop)})}
@@ -976,6 +1028,7 @@ const Player={vids:new Map(),imgs:new Map(),run:null,
 /* ============ VIEWS ============ */
 let view="home";
 const MINI={
+diary:`<rect width="100" height="125" fill="url(#g)"/><circle cx="78" cy="22" r="8" fill="#fff1cf"/><path d="M0 52 L22 36 L40 48 L62 30 L100 50 V125 H0Z" fill="#00000026"/><g transform="rotate(-5 50 78)"><rect x="17" y="43" width="68" height="70" rx="4" fill="#14202a" opacity=".35"/><rect x="15" y="40" width="68" height="70" rx="4" fill="#6b4a33"/><rect x="21" y="43" width="60" height="64" rx="2" fill="#f4ead2"/><g fill="#6b4a33"><circle cx="21" cy="52" r="2"/><circle cx="21" cy="64" r="2"/><circle cx="21" cy="76" r="2"/><circle cx="21" cy="88" r="2"/><circle cx="21" cy="100" r="2"/></g><rect x="29" y="49" width="46" height="27" fill="#fff"/><rect x="31" y="51" width="42" height="21" fill="#8fc0cf"/><path d="M31 72 V66 L42 58 L52 65 L62 56 L73 64 V72Z" fill="#4d7561"/><circle cx="66" cy="55" r="2.4" fill="#ffe2a0"/><g stroke="#a8977a" stroke-width="1.3" stroke-linecap="round"><path d="M75 83 H33 M75 89 H41 M75 95 H36"/></g><path d="M31 101 C40 94 46 106 56 99" stroke="#c4462f" stroke-width="1.6" stroke-dasharray="3 2" fill="none"/><path d="M56 99 l3.4 -3.4 M56 95.6 l3.4 3.4" stroke="#c4462f" stroke-width="1.5"/></g>`,
 before:`<rect width="100" height="125" fill="url(#g)"/><circle cx="74" cy="34" r="10" fill="#ffe2a8"/><path d="M0 70 L22 52 L38 62 L60 44 L100 66 V125 H0Z" fill="#00000030"/><rect x="0" y="82" width="100" height="43" fill="#2a1f14"/><rect x="10" y="88" width="46" height="30" rx="2" fill="#efe2c4" transform="rotate(-6 33 103)"/><path d="M16 108 Q26 96 34 102 T52 94" stroke="#c0553a" stroke-width="1.6" fill="none" stroke-dasharray="3 2" transform="rotate(-6 33 103)"/><path d="M64 66 h20 a4 4 0 0 1 4 4 v42 h-28 v-42 a4 4 0 0 1 4 -4z" fill="#5a6b3f"/><rect x="66" y="80" width="16" height="12" rx="2" fill="#475632"/><path d="M68 66 v-6 a6 6 0 0 1 12 0 v6" stroke="#475632" stroke-width="3" fill="none"/>`,
 during:`<rect width="100" height="125" fill="url(#g)"/><circle cx="70" cy="28" r="9" fill="#fff6d8"/><path d="M0 56 L16 44 L30 52 L50 34 L70 50 L86 42 L100 50 V125 H0Z" fill="#5b7c66"/><path d="M0 70 L22 60 L44 68 L66 58 L100 70 V125 H0Z" fill="#3e5e4a"/><path d="M0 84 L30 76 L60 82 L100 76 V125 H0Z" fill="#2c4636"/><path d="M26 125 C34 108 50 98 52 88 C53 82 56 79 58 78 L60 78 C60 81 59 86 60 92 C62 102 70 112 78 125Z" fill="#d9c59a"/><path d="M52 125 C54 110 56 98 58 88 L59 80" stroke="#b9a273" stroke-width=".8" fill="none" opacity=".7"/><g fill="#1d3226"><path d="M6 104 l7 -24 l7 24z"/><path d="M12 112 l6 -18 l6 18z"/><path d="M82 108 l7 -26 l7 26z"/><path d="M76 116 l5 -14 l5 14z"/></g><g fill="#1a1410"><circle cx="57.6" cy="87.2" r="1.3"/><path d="M56.3 88.8 h2.6 l.5 5 h-1 l-.3 3.2 h-1 l-.2 -3.2 h-1 l-.3 3.2 h-1 z"/><rect x="56.4" y="88.6" width="2.4" height="2.8" rx=".6" fill="#6b4a2a"/></g>`,
 after:`<rect width="100" height="125" fill="#1b1622"/><rect width="100" height="70" fill="url(#g)"/><g fill="#fff"><circle cx="16" cy="14" r=".9"/><circle cx="40" cy="8" r=".7"/><circle cx="84" cy="18" r=".9"/><circle cx="64" cy="26" r=".6"/></g><circle cx="70" cy="40" r="7" fill="#f3e3c3"/><circle cx="73" cy="38" r="6" fill="#00000000"/><path d="M0 72 L30 54 L54 66 L100 48 V125 H0Z" fill="#2a2030"/><path d="M14 104 L32 76 L50 104Z" fill="#c98b6b"/><path d="M32 76 L36 104 H28Z" fill="#3a2a2a"/><path d="M66 104 q4 -14 8 -16 q2 8 6 4 q2 8 -2 12z" fill="#ffb347"/><path d="M70 104 q3 -8 5 -8 q2 5 3 8z" fill="#ffe08a"/>`,
@@ -988,8 +1041,9 @@ function miniFrame(t){const c=t.color;
   return `<div class="mini"><svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="g-${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}55"/></linearGradient></defs>${(MINI[t.id]||MINI.during).replaceAll("url(#g)",`url(#g-${t.id})`)}</svg></div>`}
 /* the trips Omer can go back to: named ones, and unnamed ones that already have a real shot. Newest first. */
 const tripList=()=>Object.values(PR).filter(p=>p.info||realShots(p)).sort((a,b)=>(b.at||0)-(a.at||0));
-const tripThumb=p=>(p.shots.flatMap(s=>s.cells).find(c=>c.has&&c.thumb&&c.kind!=="demo")||p.shots.flatMap(s=>s.cells).find(c=>c.has&&c.thumb)||{}).thumb;
-const tripDone=p=>p.shots.filter(s=>s.cells.every(c=>c.has)).length;
+const tripThumb=p=>(allShots(p).flatMap(s=>s.cells).find(c=>c.has&&c.thumb&&c.kind!=="demo")||allShots(p).flatMap(s=>s.cells).find(c=>c.has&&c.thumb)||{}).thumb;
+const tripPr=p=>p.days?`${p.days.length===1?"יום אחד":p.days.length+" ימים"} · ${tripDone(p)===1?"שוט אחד":tripDone(p)+" שוטים"}`:`צולמו ${tripDone(p)} מתוך ${p.shots.length}`;
+const tripDone=p=>allShots(p).filter(s=>s.cells.every(c=>c.has)).length;
 function offPage(v){Tray.close();view=v;P=null;$("#dock").hidden=true;document.body.classList.remove("hz");document.body.classList.toggle("atgate",v==="home");setTimeout(rememberSpot,0)}
 const BACK=`<button class="back" data-gate>→ חזרה</button>`;
 function bindGate(){document.querySelectorAll("[data-gate]").forEach(b=>b.onclick=renderHome)}
@@ -999,7 +1053,7 @@ function renderHome(){offPage("home");const l=tripList(),n=l.length,x=l[0],th=x&
     <div class="gatein"><div class="lockup"><h1 class="mark">TRIP<b>LAB</b></h1><div class="soon">LET&#39;S REEL</div></div>
       <p class="gtag">מצלמים בשטח, <em>יוצאים עם סרטון</em></p>
       <div class="doors">
-        ${n?`<button class="door main" id="goCont"><span class="dic${th?" pic":""}" ${th?`style="background-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(${th})"`:""}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="dtx"><b>המשך טיול</b><small>${n===1?esc(tripName(x)+(x.info?"":" · בלי שם"))+"\nצולמו "+tripDone(x)+" מתוך "+x.shots.length+" שוטים":n+" טיולים מחכים לכם"}</small></span></button>`:""}
+        ${n?`<button class="door main" id="goCont"><span class="dic${th?" pic":""}" ${th?`style="background-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)),url(${th})"`:""}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="dtx"><b>המשך טיול</b><small>${n===1?esc(tripName(x)+(x.info?"":" · בלי שם"))+"\n"+tripPr(x)+(x.days?"":" שוטים"):n+" טיולים מחכים לכם"}</small></span></button>`:""}
         <button class="door${n?"":" main"}" id="goNew"><span class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="dtx"><b>טיול חדש</b><small>בוחרים תבנית ומתחילים לצלם</small></span></button>
         ${n===1?'<button class="gatelink" id="goAll">שינוי שם או מחיקה</button>':""}
       </div>
@@ -1012,18 +1066,18 @@ function renderTpls(){offPage("tpls");
   $("#view").innerHTML=`${BACK}<h1 class="ptitle">טיול חדש</h1>
     <p class="small" style="color:var(--dim);font-size:15px;margin:6px 4px 0">בוחרים תבנית, מצלמים כל שוט עד 15 שניות לפי הרשימה, ומקבלים סרטון של 20–30 שניות. בלי לערוך בבית. הכול נשמר לבד.</p>
     <div class="tcards">${TEMPLATES.map(t=>`<button class="tcard" data-t="${t.id}">${miniFrame(t)}<div class="tx"><h2>${esc(t.name)}</h2><span class="tag">${esc(t.tag)}</span><p>${esc(t.desc)}</p>
-      <div class="meta"><span>${t.shots.length} שוטים · ${mmss(tplDur(t))}</span></div></div></button>`).join("")}</div>
+      <div class="meta"><span>${t.shots.length} שוטים${t.diary?" ליום":""} · ${mmss(tplDur(t))}</span></div></div></button>`).join("")}</div>
     <div class="note warm"><b>מצלמים אנשים?</b> התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק אחרי שביקשתם רשות.</div>`;
   bindGate();scrollTo(0,0)}
 /* all saved trips */
 function renderTrips(){const l=tripList();if(!l.length){renderHome();return}offPage("trips");
   $("#view").innerHTML=`${BACK}<h1 class="ptitle">המשך טיול</h1><p class="small" style="color:var(--dim);font-size:15px;margin:6px 4px 14px">בוחרים טיול וממשיכים בדיוק איפה שעצרתם.</p>
-    ${l.map(p=>{const th=tripThumb(p);return `<div class="trip"><button data-open="${esc(p.pid)}" style="display:contents">${th?`<img src="${th}" alt="">`:'<span class="ph"></span>'}<span class="tx"><b>${esc(p.info?tripName(p):"טיול בלי שם")}</b><small>${esc([p.info&&fmtDate(p.info.date),TPL[p.tid].name].filter(Boolean).join(" · "))}</small><span class="pr">צולמו ${tripDone(p)} מתוך ${p.shots.length}</span></span></button>
+    ${l.map(p=>{const th=tripThumb(p);return `<div class="trip"><button data-open="${esc(p.pid)}" style="display:contents">${th?`<img src="${th}" alt="">`:'<span class="ph"></span>'}<span class="tx"><b>${esc(p.info?tripName(p):"טיול בלי שם")}</b><small>${esc([p.info&&fmtDate(p.info.date),TPL[p.tid].name].filter(Boolean).join(" · "))}</small><span class="pr">${tripPr(p)}</span></span></button>
       <span class="acts"><button data-name="${esc(p.pid)}">${p.info?"✎ שם":"שמירה"}</button><button data-kill="${esc(p.pid)}">מחיקה</button></span></div>`}).join("")}`;
   bindGate();
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProj(b.dataset.open));
   document.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>tripSheet(false,renderTrips,PR[b.dataset.name]));
-  document.querySelectorAll("[data-kill]").forEach(b=>b.onclick=()=>{const p=PR[b.dataset.kill];ask("למחוק את הטיול?","כל הצילומים והכותרות של \""+(p.info?tripName(p):"טיול בלי שם")+"\" יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of p.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+p.pid);delete PR[p.pid];saveAll();renderTrips()})});
+  document.querySelectorAll("[data-kill]").forEach(b=>b.onclick=()=>{const p=PR[b.dataset.kill];ask("למחוק את הטיול?","כל הצילומים והכותרות של \""+(p.info?tripName(p):"טיול בלי שם")+"\" יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of allShots(p))for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+p.pid);delete PR[p.pid];saveAll();renderTrips()})});
   scrollTo(0,0)}
 function cellBtn(t,si,ci,c,lay){const r=LAYOF(lay)[ci];const st=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;
   const lab=lay==="full"?"צילום":SD(si).cells[ci][0];
@@ -1032,7 +1086,8 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
   const n=P.shots.length,done=P.shots.filter(s=>s.cells.every(c=>c.has)).length,S=segs(P);
   const oc=$("#pjPrev"),oldCv=oc&&oc.dataset.pid===P.pid?oc:null; /* keep the drawn preview, so it does not blink on every choice */
   $("#view").innerHTML=`<button class="back" id="backHome">→ חזרה</button>
-    <div class="phead"><h1>${esc(t.name)}</h1><div class="sub">${esc(t.tag)} · ${n} שוטים · סרטון של ${mmss(projDur(P))}${t.temp?" · תבנית זמנית":""}</div><div class="seg raproj" style="margin-top:10px"><button data-ra="v" class="${HZ()?"":"on"}">▯ לאורך · אינסטגרם</button><button data-ra="h" class="${HZ()?"on":""}">▭ לרוחב · יוטיוב</button></div><div class="tinfo">${P.info?`<span><b>${esc(tripName(P))}</b>${P.info.date?" · "+fmtDate(P.info.date):""}</span><button class="linkbtn" id="tripEdit">✎ שינוי</button>`:`<button class="linkbtn" id="tripEdit">שמירת הטיול: קבוצה, תאריך ויעד</button>`}</div><div class="prog"><i style="width:${done/n*100}%"></i></div>
+    <div class="phead"><h1>${esc(t.name)}</h1><div class="sub">${P.days?`יום ${P.day+1}`:esc(t.tag)} · ${n} שוטים · סרטון של ${mmss(projDur(P))}${t.temp?" · תבנית זמנית":""}</div><div class="seg raproj" style="margin-top:10px"><button data-ra="v" class="${HZ()?"":"on"}">▯ לאורך · אינסטגרם</button><button data-ra="h" class="${HZ()?"on":""}">▭ לרוחב · יוטיוב</button></div><div class="tinfo">${P.info?`<span><b>${esc(tripName(P))}</b>${P.info.date?" · "+fmtDate(P.info.date):""}</span><button class="linkbtn" id="tripEdit">✎ שינוי</button>`:`<button class="linkbtn" id="tripEdit">${P.days?"שמירת היומן: מי נוסע, מתי ולאן":"שמירת הטיול: קבוצה, תאריך ויעד"}</button>`}</div><div class="prog"><i style="width:${done/n*100}%"></i></div>
+    ${P.days?dayCard():""}
     <div class="design"><div class="dhead">הכותרות בסרטון</div><div class="dgrid"><div class="dprev${HZ()?" hz":""}"><canvas id="pjPrev" width="360" height="640"></canvas><span>ככה זה ייראה</span></div><div class="dctl">
       <label class="cap"><span>גופן</span><select id="pjFont">${Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${k===FONT()?" selected":""}>${f.n}</option>`).join("")}</select></label>
       <label class="cap"><span>מראה</span><select id="pjStyle">${Object.entries(TSTYLES).map(([k,n])=>`<option value="${k}"${k===(P.tstyle||"clean")?" selected":""}>${n}</option>`).join("")}</select></label>
@@ -1043,7 +1098,7 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
       ${sh.lay==="full"?`<p class="what">${esc(sh.what)}</p>`:`<ul class="parts">${sh.cells.map((c,ci)=>`<li><b>${PN(sh.lay,ci)}, ${esc(c[0])}:</b> ${esc(c[1])}</li>`).join("")}</ul>`}
       ${sh.people?`<p class="priv">אנשים בשוט: מהגב או ידיים. פנים רק באישור.</p>`:""}</div>
       <div class="side"><div class="frame">${ps.cells.map((c,ci)=>cellBtn(t,i,ci,c,sh.lay)).join("")}</div></div>
-      <label class="cap capt"><span>${i===0?"כותרת ראשית":"כותרת"} ✎</span><input data-cap="${i}" value="${esc(ps.cap)}" placeholder="בלי כותרת · נוגעים כדי לכתוב" maxlength="60" style="font:${esc(FONTS[FONT()].css(20*FONTS[FONT()].k))}"></label>
+      <label class="cap capt"><span>${sh.star?"המשפט של היום":i===0&&!P.days?"כותרת ראשית":"כותרת"} ✎</span><input data-cap="${i}" value="${esc(ps.cap)}" placeholder="בלי כותרת · נוגעים כדי לכתוב" maxlength="60" style="font:${esc(FONTS[FONT()].css(20*FONTS[FONT()].k))}"></label>
       <div class="cap lenrow"><span>אורך בסרטון</span><button data-len="${i}" data-d="-0.5" aria-label="קצר יותר">−</button><b>${shotD(sh,ps).toFixed(1)} שנ׳${trimLen(ps.cells[0])&&ps.cells.length===1?" ✂️":""}</b><button data-len="${i}" data-d="0.5" aria-label="ארוך יותר">+</button></div>
       ${sh.map?mapFields(i,ps.cells[0].map||{}):""}
       <label class="cap"><span>אפקט סאונד</span><select data-sfx="${i}">${SFX_LIST.map(([k,n])=>`<option value="${k}"${(ps.sfx||"")===k?" selected":""}>${n}</option>`).join("")}</select><button class="sfxplay" data-sfxp="${i}" aria-label="השמעה">▶</button></label>
@@ -1056,12 +1111,12 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
         <button class="btn" id="logoBtn">${Player.logo?"החלפה":"העלאת לוגו"}</button>${Player.logo?'<button class="btn ghost" id="logoDel">הסרה</button>':""}</div></section>
     <div class="note"><b>רוצים לראות איך זה ייראה לפני שמצלמים?</b><br>${P.shots.some(s=>s.cells.some(c=>c.kind==="demo"))?`<button class="linkbtn" id="demoOff">מחיקת הדוגמאות</button>`:`<button class="linkbtn" id="demoOn">מילוי השוטים החסרים בציורי דוגמה</button>`}
       · <button class="linkbtn" id="resetProj">התחלה מחדש</button>${P.info?' · <button class="linkbtn" id="tripDel">מחיקת הטיול</button>':""}</div>`;
-  $("#playBtn").disabled=!S.length;
+  $("#playBtn").disabled=!S.length;if(P.days)dayBind();
   $("#logoBtn").onclick=()=>{const f=$("#logoFile");f.value="";f.click()};
   const ld=$("#logoDel");if(ld)ld.onclick=async()=>{await delClip("logo");Player.logo=null;renderProj()};
   $("#backHome").onclick=()=>leaveProj(renderHome);
   $("#tripEdit").onclick=()=>tripSheet(false,renderProj);
-  const td=$("#tripDel");if(td)td.onclick=()=>ask("למחוק את הטיול?","כל הצילומים והכותרות של הטיול הזה יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of P.shots)for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+P.pid);delete PR[P.pid];saveAll();renderHome()});
+  const td=$("#tripDel");if(td)td.onclick=()=>ask("למחוק את הטיול?","כל הצילומים והכותרות של הטיול הזה יימחקו מהטלפון.","מחיקת הטיול",async()=>{for(const s of allShots(P))for(const c of s.cells)if(c.kind!=="demo")await delClip(c.id);await delClip("mus-"+P.pid);delete PR[P.pid];saveAll();renderHome()});
   const po=$("#privOk");if(po)po.onclick=()=>{try{localStorage.setItem("triplab.privacyOk","1")}catch(e){}po.parentNode.remove()};
   document.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{const si=+b.dataset.si;if(SD(si).map){toast("המפה מוכנה. משנים את השמות מתחת לה.");return}cellSheet(si,+b.dataset.ci)});
   document.querySelectorAll("[data-mapst]").forEach(sel=>sel.onchange=async()=>{const i=+sel.dataset.mapst,c=P.shots[i].cells[0],m=c.map;m.st=sel.value;
@@ -1087,7 +1142,7 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
   document.querySelectorAll("[data-end]").forEach(inp=>inp.oninput=()=>{P.end[+inp.dataset.end]=inp.value;saveAll()});
   const dOn=$("#demoOn");if(dOn)dOn.onclick=()=>{P.shots.forEach((s,i)=>s.cells.forEach((c,ci)=>{if(!c.has)Object.assign(c,{has:true,kind:"demo",seed:i*3+ci,dur:5,thumb:demoThumb(i*3+ci)})}));saveAll();renderProj();toast("השוטים החסרים מולאו בציורים. עכשיו ▶ צפייה וייצוא.")};
   const dOff=$("#demoOff");if(dOff)dOff.onclick=()=>{P.shots.forEach(s=>s.cells.forEach(c=>{if(c.kind==="demo")Object.assign(c,{has:false,kind:null,thumb:null})}));saveAll();renderProj()};
-  $("#resetProj").onclick=()=>ask("להתחיל את התבנית מחדש?","כל השוטים והכותרות של התבנית הזו יימחקו מהטלפון.","מחיקה והתחלה מחדש",async()=>{for(const s of P.shots)for(const c of s.cells)await delClip(c.id);const np=newProj(P.tid);np.pid=P.pid;if(P.info)np.info=P.info;PR[P.pid]=np;P=np;saveAll();renderProj()})}
+  $("#resetProj").onclick=()=>ask("להתחיל את התבנית מחדש?",P.days?"כל הימים ביומן, עם הצילומים והכותרות, יימחקו מהטלפון.":"כל השוטים והכותרות של התבנית הזו יימחקו מהטלפון.","מחיקה והתחלה מחדש",async()=>{for(const s of allShots(P))for(const c of s.cells)await delClip(c.id);const np=newProj(P.tid);np.pid=P.pid;if(P.info)np.info=P.info;PR[P.pid]=np;P=np;saveAll();renderProj()})}
 /* asked when leaving a trip that has real shots and no details yet (and from "שמירת הטיול") */
 /* every list on the film page opens as a small tray, so the preview stays in sight while choosing */
 const Tray={sel:null,
@@ -1105,17 +1160,35 @@ $("#trayL").onclick=e=>{const b=e.target.closest("button"),s=Tray.sel&&$(Tray.se
 $("#trayX").onclick=()=>Tray.close();
 /* pointerup and not click: iPhone sends no click on plain text, and scrolling sends no pointerup */
 document.addEventListener("pointerup",e=>{if(Tray.sel&&!e.target.closest("#tray,.pkb"))Tray.close()});
+const SCOPES=[["day","היום הזה"],["short","תקציר הטיול"],["all","כל הטיול"]];
+const scopeBtns=()=>SCOPES.map(([k,n])=>{const T=totalOf(segs(P,k));return `<button data-v="${k}" class="${k===scopeOf(P)?"on":""}" ${T?"":"disabled"}>${n}${T?" · "+mmss(T):""}</button>`}).join("");
+function scopeNote(){const k=scopeOf(P),T=totalOf(segs(P,k));return k==="day"?"סרטון של היום הפתוח בלבד.":(k==="short"?"הרגע של היום מכל יום, עם המשפט שכתבתם.":"כל השוטים מכל הימים, לפי הסדר.")+(T>60?` הייצוא נמשך ${mmss(T)} דקות, כמו אורך הסרטון.`:"")}
+function dayCard(){const d=P.days[P.day],last=P.days.length>1;return `<div class="design days"><div class="dhead">היומן</div>
+  <div class="dchips" id="dayChips">${P.days.map((x,i)=>`<button data-day="${i}" class="${i===P.day?"on":""}"><b>יום ${i+1}</b><small>${esc(x.place||dayDM(x.date))}</small>${dayShot(x)?'<i></i>':""}</button>`).join("")}<button class="new" id="dayNew"><b>+ יום חדש</b><small>${dayDM(nextDate(P))}</small></button></div>
+  <label class="cap"><span>איפה היינו</span><input id="dayPlace" value="${esc(d.place||"")}" maxlength="32" placeholder="למשל: צ׳יאנג מאי"></label>
+  <label class="cap"><span>תאריך</span><input id="dayDate" type="date" value="${esc(d.date||"")}"></label>
+  <div class="dsc"><span>מה ייכנס לסרטון</span><div class="seg" id="dayScope">${scopeBtns()}</div><div class="small" id="dayNote">${scopeNote()}</div></div>
+  ${last?`<button class="linkbtn" id="dayDel">מחיקת יום ${P.day+1}</button>`:""}</div>`}
+function goDay(i,top){P.day=clamp(i,0,P.days.length-1);saveAll();const y=scrollY;renderProj();scrollTo(0,top?0:y)}
+function dayBind(){const d=P.days[P.day],ch=$("#dayChips"),on=ch.querySelector(".on");if(on)ch.scrollLeft+=on.getBoundingClientRect().left-ch.getBoundingClientRect().left-(ch.clientWidth-on.offsetWidth)/2;
+  ch.onclick=e=>{const b=e.target.closest("[data-day]");if(b)goDay(+b.dataset.day)};
+  $("#dayNew").onclick=()=>{P.days.push(newDay(P.tid,nextDate(P)));goDay(P.days.length-1);toast(`יום ${P.days.length} נפתח. איפה אתם היום?`)};
+  const chip=()=>{const s=ch.querySelector(".on small");if(s)s.textContent=d.place||dayDM(d.date)};
+  $("#dayPlace").oninput=e=>{d.place=e.target.value;saveAll();chip();clearTimeout(pjPreview.t);pjPreview.t=setTimeout(()=>pjPreview(0),250)};
+  $("#dayDate").onchange=e=>{d.date=e.target.value;saveAll();chip();$("#dayNew small").textContent=dayDM(nextDate(P));pjPreview(0)};
+  $("#dayScope").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;P.scope=b.dataset.v;saveAll();$("#dayScope").innerHTML=scopeBtns();$("#dayNote").textContent=scopeNote();$("#playBtn").disabled=!segs(P).length};
+  const x=$("#dayDel");if(x)x.onclick=()=>ask(`למחוק את יום ${P.day+1}?`,"הצילומים והכותרות של היום הזה יימחקו מהטלפון. שאר הימים נשארים.","מחיקת היום",async()=>{for(const s of P.days[P.day].shots)for(const c of s.cells)await delClip(c.id);P.days.splice(P.day,1);goDay(Math.min(P.day,P.days.length-1),true)})}
 let tripAsked=new Set();
 function leaveProj(then){if(P&&!P.info&&realShots(P)&&!tripAsked.has(P.pid)){tripSheet(true,then);return}then()}
 function tripSheet(leaving,then,tp){const p=tp||P,i=p.info||{},today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-  $("#sheetBox").innerHTML=`<h2>${leaving?"לשמור את הטיול?":"פרטי הטיול"}</h2><p>${leaving?"הצילומים כבר שמורים בטלפון. כדי למצוא את הטיול אחר כך, כתבו מי הקבוצה ולאן יצאתם.":"כך הטיול נשמר ב\"הטיולים שלי\", ואפשר לחזור אליו."}</p>
-    <label class="cap"><span>הקבוצה</span><input id="tiG" value="${esc(i.group||"")}" maxlength="40" placeholder="למשל: משפחת כהן"></label>
+  $("#sheetBox").innerHTML=`<h2>${leaving?"לשמור את הטיול?":"פרטי הטיול"}</h2><p>${leaving?"הצילומים כבר שמורים בטלפון. כדי למצוא את הטיול אחר כך, כתבו "+(p.days?"מי נוסע":"מי הקבוצה")+" ולאן יצאתם.":"כך הטיול נשמר ב\"הטיולים שלי\", ואפשר לחזור אליו."}</p>
+    <label class="cap"><span>${p.days?"מי נוסע":"הקבוצה"}</span><input id="tiG" value="${esc(i.group||"")}" maxlength="40" placeholder="למשל: משפחת כהן"></label>
     <label class="cap"><span>תאריך</span><input id="tiD" type="date" value="${esc(i.date||today)}"></label>
-    <label class="cap"><span>יעד / נושא</span><input id="tiP" value="${esc(i.dest||"")}" maxlength="40" placeholder="למשל: נחל עמוד"></label>
+    <label class="cap"><span>יעד / נושא</span><input id="tiP" value="${esc(i.dest||"")}" maxlength="40" placeholder="${p.days?"למשל: תאילנד":"למשל: נחל עמוד"}"></label>
     <div class="pick"><button class="btn pri" id="tiOk">שמירה</button><button class="btn ghost" id="tiNo">${leaving?"אחר כך":"ביטול"}</button></div>`;
   $("#sheet").hidden=false;
   $("#tiOk").onclick=()=>{const g=$("#tiG").value.trim(),d=$("#tiD").value,pl=$("#tiP").value.trim();
-    if(!g&&!pl){toast("כתבו לפחות את הקבוצה או את היעד");return}
+    if(!g&&!pl){toast(p.days?"כתבו לפחות מי נוסע או לאן":"כתבו לפחות את הקבוצה או את היעד");return}
     p.info={group:g,date:d,dest:pl};p.at=Date.now();saveAll();$("#sheet").hidden=true;toast("הטיול נשמר ב\"הטיולים שלי\" ✓");then()};
   $("#tiNo").onclick=()=>{$("#sheet").hidden=true;if(leaving){tripAsked.add(p.pid);then()}}}
 function mapFields(i,m){const st=m.st||"mount",fl=st==="flight";
@@ -1299,9 +1372,9 @@ function openPlay(force){const S=segs(P);if(!S.length){toast("עוד אין שו
     $("#raYes").onclick=()=>{$("#sheet").hidden=true;P.ratio=way;saveAll();renderProj();openPlay(true)};
     $("#raNo").onclick=()=>{$("#sheet").hidden=true;openPlay(true)};return}
   sizeScreen();
-  $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=tripName(P);$("#playDur").textContent=mmss(totalOf(S));syncOpts();fitScreen();
+  $("#play").hidden=false;document.body.style.overflow="hidden";$("#playEyebrow").textContent=filmName();$("#playDur").textContent=mmss(totalOf(S));syncOpts();fitScreen();
   $("#bigPlay").hidden=false;$("#pbarI").style.width="0";PT=0;shotNav();
-  (async()=>{await fontsReady;await Player.prep(S);drawFrame(scr.getContext("2d"),scr.width,scr.height,S,Math.min(1.6,totalOf(S)/2))})()}
+  (async()=>{await fontsReady;await Player.load(S,0);drawFrame(scr.getContext("2d"),scr.width,scr.height,S,Math.min(1.6,totalOf(S)/2))})()}
 $("#logoFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;await putClip("logo",f);await loadLogo();if(!Player.logo){toast("הקובץ הזה לא נפתח כתמונה. נסו PNG או JPG.");return}toast("הלוגו נשמר. הוא יופיע בסוף, ליד האתר.");if(P)renderProj()};
 $("#fontSeg").innerHTML=Object.entries(FONTS).map(([k,f])=>`<button data-v="${k}" style="font:${f.css(15*f.k,false)}">${f.n}</button>`).join("");
 $("#styleSeg").innerHTML=Object.entries(TSTYLES).map(([k,n])=>`<button data-v="${k}">${n}</button>`).join("");
@@ -1310,7 +1383,9 @@ $("#fontSeg").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
 $("#styleSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.tstyle=b.dataset.v;saveAll();syncOpts();stillPreview()};
 $("#posSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.tpos=b.dataset.v;saveAll();syncOpts();stillPreview()};
 $("#lvSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.sfxLv=b.dataset.v;saveAll();syncOpts();const f=P.shots.find(x=>x.sfx);if(f)previewSfx(f.sfx)};
-function syncOpts(){document.querySelectorAll("#lvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.sfxLv||"mid")));document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===FONT()));
+$("#scopeSeg").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled||b.dataset.v===scopeOf(P))return;Player.stop();P.scope=b.dataset.v;saveAll();renderProj();openPlay(true)};
+const filmName=()=>tripName(P)+(P.days?" · "+({day:"יום "+(P.day+1),short:"תקציר",all:"כל הטיול"})[scopeOf(P)]:"");
+function syncOpts(){const one=!P.days||scopeOf(P)==="day";$("#scopeRow").hidden=!P.days;if(P.days)$("#scopeSeg").innerHTML=scopeBtns();$("#sndSeg").parentNode.hidden=$("#trimSeg").parentNode.hidden=!one;document.querySelectorAll("#lvSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.sfxLv||"mid")));document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===FONT()));
   document.querySelectorAll("#styleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.tstyle||"clean")));document.querySelectorAll("#posSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.tpos||"mid")));musButtons();document.querySelectorAll("#musSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.music||"none")));
   document.querySelectorAll("#qSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(P.q||"sd")));document.querySelectorAll("#raSeg button").forEach(b=>b.classList.toggle("on",b.dataset.v===(HZ()?"h":"v")));$("#fieldChk").checked=P.field!==false;sndButtons();trimButtons();$("#exportBtn").textContent=HZ()?"ייצוא סרטון ליוטיוב":"ייצוא סרטון לאינסטגרם"}
 $("#playBtn").onclick=()=>{unlockAudio();openPlay()};
@@ -1330,7 +1405,7 @@ addEventListener("resize",fitScreen);
 $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-ra]");if(!b||!P)return;P.ratio=b.dataset.ra;saveAll();renderProj();toast(P.ratio==="h"?"לרוחב: מחזיקים את הטלפון לרוחב בכל השוטים.":"לאורך: מחזיקים את הטלפון לאורך.",3500)});
 $("#raSeg").onclick=e=>{const b=e.target.closest("button");if(!b||Player.run)return;P.ratio=b.dataset.v==="h"?"h":"v";saveAll();syncOpts();sizeScreen();stillPreview();toast(P.ratio==="h"?"לרוחב: מחזיקים את הטלפון לרוחב בכל השוטים.":"לאורך: מחזיקים את הטלפון לאורך.",3500)};
 $("#qSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;P.q=b.dataset.v;saveAll();syncOpts()};
-$("#fieldChk").onchange=e=>{P.field=e.target.checked;P.shots.forEach(ps=>delete ps.snd);saveAll();syncOpts()};
+$("#fieldChk").onchange=e=>{P.field=e.target.checked;allShots(P).forEach(ps=>delete ps.snd);saveAll();syncOpts()};
 function trimButtons(){const el=$("#trimSeg");if(!el||!P)return;el.innerHTML=P.shots.map((ps,i)=>{const sh=SD(i);if(sh.map)return"";const ci=ps.cells.findIndex(c=>c.has&&c.kind==="video");if(ci<0)return"";const t=trimLen(ps.cells[ci]);
   return `<button data-trim="${i}" data-ci="${ci}" class="${t?"on":""}" title="${esc(sh.name)}">${i+1}${t?" ✂️":""}</button>`}).join("")||'<span class="small">אין עדיין שוטים מצולמים</span>'}
 $("#trimSeg").onclick=e=>{const b=e.target.closest("[data-trim]");if(!b)return;if(Player.run)Player.stop();trimSheet(+b.dataset.trim,+b.dataset.ci,async()=>{trimButtons();const S=segs(P);await Player.prep(S);if(typeof fitScreen==="function")fitScreen();stillPreview()})};
@@ -1340,11 +1415,11 @@ $("#sndSeg").onclick=e=>{const b=e.target.closest("[data-snd]");if(!b)return;con
 /* ---- moving around the preview: shot buttons, dragging the bar, swiping the screen ---- */
 let PT=0;
 function navMark(t){const S=segs(P),i=segAt(S,t);document.querySelectorAll("#shotNav button").forEach(b=>{const on=+b.dataset.k===i;if(on&&!b.classList.contains("on"))b.scrollIntoView({block:"nearest",inline:"center"});b.classList.toggle("on",on)})}
-function shotNav(){const el=$("#shotNav");if(!el||!P)return;const S=segs(P);el.innerHTML=S.map((s,k)=>`<button data-k="${k}" title="${s.kind==="shot"?esc(s.sh.name):"סוף"}">${s.kind==="shot"?s.i+1:"סוף"}</button>`).join("");navMark(PT)}
-async function showAt(t){const S=segs(P),T=totalOf(S);t=clamp(t,0,T-.001);PT=t;$("#pbarI").style.width=(t/T*100)+"%";navMark(t);const s=S[segAt(S,t)];
+function shotNav(){const el=$("#shotNav");if(!el||!P)return;const S=segs(P);el.innerHTML=S.map((s,k)=>`<button data-k="${k}" title="${s.kind==="shot"?esc(s.sh.name):"סוף"}">${s.kind!=="shot"?"סוף":s.stamp&&scopeOf(P)!=="day"?"יום "+s.stamp.n:s.i+1}</button>`).join("");navMark(PT)}
+async function showAt(t){const S=segs(P),T=totalOf(S);t=clamp(t,0,T-.001);PT=t;$("#pbarI").style.width=(t/T*100)+"%";navMark(t);const s=S[segAt(S,t)];if(Player.lazy)await Player.near(S,segAt(S,t));
   if(s&&s.kind==="shot")for(const c of s.ps.cells){if(c.has&&c.kind==="video"){const v=Player.vids.get(c.id);if(v)await seek(v,(c.off||0)+(t-s.t0)*(c.rate||1))}}
   if(PT===t)drawFrame(scr.getContext("2d"),scr.width,scr.height,S,t)}
-async function playFrom(t){unlockAudio();if(Player.run){Player.stop();await new Promise(r=>setTimeout(r,60))}const S=segs(P),T=totalOf(S);if(t>=T-.3)t=0;$("#bigPlay").hidden=true;
+async function playFrom(t){unlockAudio();if(Player.run){Player.stop();await new Promise(r=>setTimeout(r,60))}const S=segs(P),T=totalOf(S);if(t>=T-.3)t=0;$("#bigPlay").hidden=true;if(S.length>12)toast("מכין את הסרטון. כמה שניות…");
   await Player.play({cv:scr,from:t,onTime:(x,T)=>{PT=x;$("#pbarI").style.width=(x/T*100)+"%";navMark(x)}});if(!Player.run)$("#bigPlay").hidden=false;if(PT>=T-.05)PT=0}
 /* a shot: jump to where its title shows */
 const shotT=s=>s.t0+Math.min(1.1,s.d*.45);
@@ -1379,7 +1454,7 @@ $("#exportBtn").onclick=async()=>{unlockAudio();
   let blob=r.blob,dur=T,phone=false;
   if(blob.type.includes("mp4"))try{const m=await tidyMp4(blob,Uint8Array.from(atob(jpg.split(",")[1]),c=>c.charCodeAt(0)));if(m){blob=m.blob;dur=m.dur;phone=m.phone}else phone=true}catch(e){console.error("tidyMp4",e);phone=true}
   const ext=blob.type.includes("mp4")?"mp4":"webm",d=new Date(),stamp=`${d.getDate()}-${d.getMonth()+1}`;
-  last={blob,name:`${tripName(P).replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()} ${stamp}.${ext}`,ext,dur,phone,w:q.w,h:q.h,cover:jpg};
+  last={blob,name:`${filmName().replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()} ${stamp}.${ext}`,ext,dur,phone,w:q.w,h:q.h,cover:jpg};
   busy(false);openDone()};
 function openDone(){if(!last)return;const v=$("#doneVideo");if(v.src)URL.revokeObjectURL(v.src);v.poster=last.cover;v.src=URL.createObjectURL(last.blob);
   $("#doneInfo").textContent=[mmss(last.dur),"⁦"+last.w+"×"+last.h+"⁩",(last.blob.size/1048576).toFixed(1)+" MB",last.ext.toUpperCase()].join(" · ");
@@ -1430,7 +1505,7 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 1.8 · ${APP_DATE}</b><ul><li>בחירת גופן, מראה ומיקום נפתחת קטנה למטה, ורואים את השינוי על המסך תוך כדי</li><li>הפלח לכל הרוחב ישר</li></ul></div><div class="ver"><b>גרסה 1.7</b><ul><li>בקיצור השוט, אותו כפתור: ניגון, עצירה במקום, המשך משם, וחזרה להתחלה</li><li>ידיות דקות ושקופות, עם קו וזמן מדויקים. סימן אדום מראה איפה עצרתם, והקו נצמד אליו</li></ul></div><div class="ver"><b>גרסה 1.6</b><ul><li>אפשר סרטון בלי כותרות: "מראה" ← "בלי כותרות". הסוף עם האתר נשאר</li></ul></div><div class="ver"><b>גרסה 1.5</b><ul><li>בכרטיס "הכותרות בסרטון" יש תצוגה חיה: רואים מיד את הגופן, המראה והמיקום</li></ul></div><div class="ver"><b>גרסה 1.4</b><ul><li>תבנית חדשה: יום עבודה, 6 שוטים</li><li>בכל שוט: אורך בסרטון, עם − ו־+</li><li>בראש התבנית: גופן, מראה ומיקום של הכותרות</li><li>הכותרת של שוט 1 נקראת "כותרת ראשית", והכותרות מוצגות בגופן שבחרתם</li></ul></div><div class="ver"><b>גרסה 1.3</b><ul><li>במסך הצפייה: כפתור לכל שוט, גרירה על הפס, והחלקה על המסך לשוט הבא או הקודם</li><li>הניגון ממשיך מהמקום שעצרתם</li><li>כל שוט אפשר לצלם עד 15 שניות, ואז לקצר</li></ul></div><div class="ver"><b>גרסה 1.2</b><ul><li>בקיצור השוט הקול חזק, באותה עוצמה כמו בסרטון</li></ul></div><div class="ver"><b>גרסה 1.1</b><ul><li>✂️ קיצור שוט: בוחרים איפה השוט מתחיל ואיפה הוא נגמר. נוגעים במסגרת, או בשורה "קיצור שוט" במסך הצפייה</li><li>מסרטון ארוך מהגלריה אפשר לבחור כל קטע</li></ul></div><div class="ver"><b>גרסה 1.0</b><ul><li>הקול מהשטח חזק יותר, ובאותה עוצמה בכל השוטים</li><li>הגופן של האתר נקרא עכשיו "עומר"</li></ul></div><div class="ver"><b>גרסה 0.9</b><ul><li>מיקום הכותרות: באמצע או למטה</li><li>שני מראות חדשים: פלח לכל הרוחב וזכוכית לכל הרוחב</li></ul></div><div class="ver"><b>גרסה 0.8</b><ul><li>הקול נלקח מהמיקרופון של המצלמה, בלי העיבוד של שיחת טלפון</li><li>הקול של כל שוט: לחיצה במסך הצפייה מוסיפה או מורידה אותו</li><li>מעברי קול רכים בין השוטים, בלי חורים</li><li>אחרי צילום: נגיעה בסרטון משמיעה את הקול</li></ul></div><div class="ver"><b>גרסה 0.7</b><ul><li>מפת מסלול בשבעה סוגים: הררי, מישור ושדות, מדבר, חוף ים והרים, עיר והרים, עירוני, וטיסה בין ארצות</li><li>טיסה: מפת עולם אמיתית, קו אדום ומטוס שטס מארץ לארץ, עם עצירה בדרך</li><li>ארבעה מראות חדשים לכותרות: פלח שקוף, זכוכית, פינות מצלמה ומסגרת כפולה. גם בסוף הסרטון</li></ul></div><div class="ver"><b>גרסה 0.6</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 1.9 · ${APP_DATE}</b><ul><li>תבנית חדשה: יומן טיול. לסוף שבוע או לחודש: כל יום עמוד משלו, עם תאריך, מקום וחמישה רגעים</li><li>מהיומן יוצאים שלושה סרטונים: היום הזה, תקציר הטיול (הרגע של כל יום), או כל הטיול</li></ul></div><div class="ver"><b>גרסה 1.8</b><ul><li>בחירת גופן, מראה ומיקום נפתחת קטנה למטה, ורואים את השינוי על המסך תוך כדי</li><li>הפלח לכל הרוחב ישר</li></ul></div><div class="ver"><b>גרסה 1.7</b><ul><li>בקיצור השוט, אותו כפתור: ניגון, עצירה במקום, המשך משם, וחזרה להתחלה</li><li>ידיות דקות ושקופות, עם קו וזמן מדויקים. סימן אדום מראה איפה עצרתם, והקו נצמד אליו</li></ul></div><div class="ver"><b>גרסה 1.6</b><ul><li>אפשר סרטון בלי כותרות: "מראה" ← "בלי כותרות". הסוף עם האתר נשאר</li></ul></div><div class="ver"><b>גרסה 1.5</b><ul><li>בכרטיס "הכותרות בסרטון" יש תצוגה חיה: רואים מיד את הגופן, המראה והמיקום</li></ul></div><div class="ver"><b>גרסה 1.4</b><ul><li>תבנית חדשה: יום עבודה, 6 שוטים</li><li>בכל שוט: אורך בסרטון, עם − ו־+</li><li>בראש התבנית: גופן, מראה ומיקום של הכותרות</li><li>הכותרת של שוט 1 נקראת "כותרת ראשית", והכותרות מוצגות בגופן שבחרתם</li></ul></div><div class="ver"><b>גרסה 1.3</b><ul><li>במסך הצפייה: כפתור לכל שוט, גרירה על הפס, והחלקה על המסך לשוט הבא או הקודם</li><li>הניגון ממשיך מהמקום שעצרתם</li><li>כל שוט אפשר לצלם עד 15 שניות, ואז לקצר</li></ul></div><div class="ver"><b>גרסה 1.2</b><ul><li>בקיצור השוט הקול חזק, באותה עוצמה כמו בסרטון</li></ul></div><div class="ver"><b>גרסה 1.1</b><ul><li>✂️ קיצור שוט: בוחרים איפה השוט מתחיל ואיפה הוא נגמר. נוגעים במסגרת, או בשורה "קיצור שוט" במסך הצפייה</li><li>מסרטון ארוך מהגלריה אפשר לבחור כל קטע</li></ul></div><div class="ver"><b>גרסה 1.0</b><ul><li>הקול מהשטח חזק יותר, ובאותה עוצמה בכל השוטים</li><li>הגופן של האתר נקרא עכשיו "עומר"</li></ul></div><div class="ver"><b>גרסה 0.9</b><ul><li>מיקום הכותרות: באמצע או למטה</li><li>שני מראות חדשים: פלח לכל הרוחב וזכוכית לכל הרוחב</li></ul></div><div class="ver"><b>גרסה 0.8</b><ul><li>הקול נלקח מהמיקרופון של המצלמה, בלי העיבוד של שיחת טלפון</li><li>הקול של כל שוט: לחיצה במסך הצפייה מוסיפה או מורידה אותו</li><li>מעברי קול רכים בין השוטים, בלי חורים</li><li>אחרי צילום: נגיעה בסרטון משמיעה את הקול</li></ul></div><div class="ver"><b>גרסה 0.7</b><ul><li>מפת מסלול בשבעה סוגים: הררי, מישור ושדות, מדבר, חוף ים והרים, עיר והרים, עירוני, וטיסה בין ארצות</li><li>טיסה: מפת עולם אמיתית, קו אדום ומטוס שטס מארץ לארץ, עם עצירה בדרך</li><li>ארבעה מראות חדשים לכותרות: פלח שקוף, זכוכית, פינות מצלמה ומסגרת כפולה. גם בסוף הסרטון</li></ul></div><div class="ver"><b>גרסה 0.6</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
     <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. מפת העולם בטיסה: Natural Earth (נחלת הכלל). השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
@@ -1467,7 +1542,7 @@ function restoreSpot(){let sp=null;try{sp=JSON.parse(localStorage.getItem(SPOT)|
 /* ============ START ============ */
 function hideSplash(){const s=$("#splash");if(s.classList.contains("out"))return;s.classList.add("out");setTimeout(()=>s.hidden=true,550)}
 $("#splash").onclick=hideSplash;setTimeout(hideSplash,3800);
-(async()=>{for(const k in PR){const p=PR[k];if(!p.pid)p.pid=k;if(!p.tid)p.tid=k;if(!TPL[p.tid]){delete PR[k];continue}if(p.pid!==k){delete PR[k];PR[p.pid]=p}for(const s of p.shots)for(const c of s.cells)if(c.has&&c.kind!=="demo"&&!(await getClip(c.id))){c.has=false;c.thumb=null}}saveAll();await loadLogo();restoreSpot()})();
+(async()=>{for(const k in PR){const p=PR[k];if(!p.pid)p.pid=k;if(!p.tid)p.tid=k;if(!TPL[p.tid]){delete PR[k];continue}if(p.pid!==k){delete PR[k];PR[p.pid]=p}for(const s of allShots(p))for(const c of s.cells)if(c.has&&c.kind!=="demo"&&!(await getClip(c.id))){c.has=false;c.thumb=null}}saveAll();await loadLogo();restoreSpot()})();
 </script>
 </body>
 </html>
