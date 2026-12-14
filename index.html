@@ -95,6 +95,16 @@ h1,h2,h3{margin:0;font-weight:700}
 .logorow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.logorow>div{flex:1;min-width:140px}.logorow img{height:44px;max-width:110px;object-fit:contain;background:#0a0c0b;border-radius:8px;padding:4px}.logorow .btn{padding:9px 12px;font-size:14px}
 .priv{margin:8px 0 0;font-size:12.5px;color:#d9c28f}
 .endc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+/* the shots side by side, first one on the right: swipe to move on */
+.shots{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;overflow-y:hidden;margin:8px -16px 0;padding:2px 26px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.shots::-webkit-scrollbar{display:none}
+.shots>*{flex:0 0 100%;min-width:0;margin-top:0;scroll-snap-align:center;scroll-snap-stop:always}
+.shots .frame{height:min(64vh,64dvh,calc((100vw - 78px)*16/9))}.hz .shots .frame{height:auto}
+.snum{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:0 16px;justify-content:safe center;scrollbar-width:none;touch-action:manipulation}
+.snum::-webkit-scrollbar{display:none}
+.snum button{flex:0 0 auto;min-width:40px;height:36px;padding:0 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:15px;font-weight:700;color:var(--dim)}
+.snum button.has{color:var(--text);border-color:var(--sage)}
+.snum button.on{background:var(--sun);color:#1b160c;border-color:var(--sun)}
 .endc h3{font-family:var(--serif);font-size:20px}
 .endc .cap{margin-top:8px}
 .lenrow{justify-content:flex-start}
@@ -176,11 +186,13 @@ body>#camVideo{position:fixed;top:0;right:0;width:1px;height:1px;opacity:0;point
 .pwrap canvas{width:100%;height:100%;display:block}
 .bigplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .bigplay span{width:74px;height:74px;border-radius:50%;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;padding-right:4px}
-.pbar{height:4px;width:min(100%,calc(min(58vh,calc((100vw - 32px)*16/9))*9/16));margin:8px auto 0;background:#222;border-radius:4px;overflow:hidden;direction:ltr}
+.pbar{height:4px;width:min(100%,calc(min(58vh,calc((100vw - 32px)*16/9))*9/16));margin:8px auto 0;background:#222;border-radius:4px;overflow:hidden;direction:rtl}
 .pbar i{display:block;height:100%;width:0;background:var(--sun)}
 #play .pbar{height:8px;touch-action:none;cursor:pointer;position:relative}
 #play .pbar::before{content:"";position:absolute;inset:-12px 0}
-.shotnav{direction:ltr;display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;justify-content:safe center;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.navrow{display:flex;align-items:center;max-width:100%;padding:8px 12px 2px;gap:8px}
+.navtip{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--sun);color:var(--sun);font-size:17px;font-weight:800;line-height:1}
+.shotnav{direction:rtl;flex:1;min-width:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:flex;gap:6px;overflow-x:auto;justify-content:safe center;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .shotnav::-webkit-scrollbar{display:none}
 .shotnav button{flex:0 0 auto;min-width:40px;height:34px;padding:0 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--text)}
 .shotnav button.on{background:var(--sun);color:#1b160c;border-color:var(--sun)}
@@ -377,7 +389,7 @@ body.atgate .brand{visibility:hidden}
   <div class="ovtop"><button class="ic" id="playClose" aria-label="סגירה">✕</button><div class="ttl"><small id="playEyebrow"></small><b>צפייה וייצוא</b></div><span class="ic" id="playDur" style="font-size:13px;background:none"></span></div>
   <div class="pstage" id="pstage"><div class="pwrap" id="pwrap"><canvas id="screen" width="720" height="1280"></canvas><button class="bigplay" id="bigPlay"><span>▶</span></button></div></div>
   <div class="pbar" id="pbar"><i id="pbarI"></i></div>
-  <div class="shotnav" id="shotNav"></div>
+  <div class="navrow"><button class="navtip" id="navTip" aria-label="טיפ: איך חוזרים לעריכה של שוט">!</button><div class="shotnav" id="shotNav"></div></div>
   <div class="opts">
     <div class="row" id="scopeRow" hidden><span>מה בסרטון</span><div class="seg" id="scopeSeg"></div></div>
     <div class="row"><span>צורה</span><div class="seg" id="raSeg"><button data-v="v">לאורך · אינסטגרם</button><button data-v="h">לרוחב · יוטיוב</button></div></div>
@@ -417,7 +429,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-x,3);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const VERSION="1.9.1",APP_DATE="13/12/2026";
+const VERSION="2.0",APP_DATE="14/12/2026";
 const APP_URL=location.origin+location.pathname;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const IOS_SAFARI=IS_IOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
@@ -1004,7 +1016,7 @@ const Player={vids:new Map(),imgs:new Map(),run:null,
     this.stop();await fontsReady;const S=segs(P),T=totalOf(S);if(!S.length)return{done:false};
     await this.load(S,record?0:segAt(S,clamp(from,0,T-.2)));const ac=audioCtx();try{await ac.resume()}catch(e){}
     if(this.lazy){for(const s of S)if(s.kind==="shot")for(const c of s.ps.cells)if(c.has&&c.kind==="video")clipIn(c,s.d)}
-    const buf=await renderAudio(S,T);const W=cv.width,H=cv.height,ctx=cv.getContext("2d");
+    const buf=await renderAudio(S,T);if(!record&&$("#play").hidden)return{done:false};/* closed meanwhile */const W=cv.width,H=cv.height,ctx=cv.getContext("2d");
     const master=ac.createGain();master.connect(ac.destination);
     let rec=null,chunks=[],mime="";
     from=record?0:clamp(from,0,Math.max(0,T-.2));drawFrame(ctx,W,H,S,from);
@@ -1094,9 +1106,10 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
       <label class="cap"><span>גופן</span><select id="pjFont">${Object.entries(FONTS).map(([k,f])=>`<option value="${k}"${k===FONT()?" selected":""}>${f.n}</option>`).join("")}</select></label>
       <label class="cap"><span>מראה</span><select id="pjStyle">${Object.entries(TSTYLES).map(([k,n])=>`<option value="${k}"${k===(P.tstyle||"clean")?" selected":""}>${n}</option>`).join("")}</select></label>
       <label class="cap"><span>מיקום</span><select id="pjPos">${Object.entries(TPOS).map(([k,n])=>`<option value="${k}"${k===(P.tpos||"mid")?" selected":""}>${n}</option>`).join("")}</select></label></div></div></div>
-    <div class="small" style="margin-top:6px">צולמו ${done} מתוך ${n}. אפשר לצלם בכל סדר. לוחצים על המסגרת כדי לצלם, ועל 💡 טיפ כדי לראות מה כדאי לצלם.</div></div>
+    <div class="small" style="margin-top:6px">צולמו ${done} מתוך ${n}. אפשר לצלם בכל סדר. מחליקים לצד כדי לעבור בין השוטים, לוחצים על המסגרת כדי לצלם, ועל 💡 טיפ כדי לראות מה כדאי לצלם.</div></div>
     ${localStorage.getItem("triplab.privacyOk")?"":`<div class="note warm"><button class="x" id="privOk">הבנתי</button><b>לפני שמצלמים אנשים:</b> נוף, גב וידיים כברירת מחדל. פנים רק באישור, וילדים רק באישור של ההורים.</div>`}
-    ${P.shots.map((ps,i)=>{const sh=SD(i);return `<article class="shot${sh.extra?" extra":""}"><div class="shead"><div><span class="num">${String(i+1).padStart(2,"0")}${sh.extra?" · נוסף":""}</span><h3>${esc(sh.name)}</h3></div><button class="tipb" data-tip aria-label="טיפ: מה לצלם">💡 טיפ</button></div><div class="tipbox"><div class="lay" style="margin:0 0 6px">${sh.tl?"טיימלאפס":sh.selfie?"סלפי עם קול":sh.talk?"מדברים, עם קול":LAYNAME[sh.lay]} · ${VOICE(sh)?(ps.cells[0].has?shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון":"עד 15 שנ׳ בסרטון"):shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון"}</div>
+    <div class="snum" id="shotNums">${P.shots.map((ps,i)=>`<button data-go="${i}" class="${ps.cells.every(c=>c.has)?"has":""}" aria-label="שוט ${i+1}: ${esc(SD(i).name)}">${i+1}</button>`).join("")}<button data-go="${n}">סוף</button></div>
+    <div class="shots" id="shots">${P.shots.map((ps,i)=>{const sh=SD(i);return `<article class="shot${sh.extra?" extra":""}"><div class="shead"><div><span class="num">${String(i+1).padStart(2,"0")}${sh.extra?" · נוסף":""}</span><h3>${esc(sh.name)}</h3></div><button class="tipb" data-tip aria-label="טיפ: מה לצלם">💡 טיפ</button></div><div class="tipbox"><div class="lay" style="margin:0 0 6px">${sh.tl?"טיימלאפס":sh.selfie?"סלפי עם קול":sh.talk?"מדברים, עם קול":LAYNAME[sh.lay]} · ${VOICE(sh)?(ps.cells[0].has?shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון":"עד 15 שנ׳ בסרטון"):shotD(sh,ps).toFixed(1)+" שנ׳ בסרטון"}</div>
       ${sh.lay==="full"?`<p class="what">${esc(sh.what)}</p>`:`<ul class="parts">${sh.cells.map((c,ci)=>`<li><b>${PN(sh.lay,ci)}, ${esc(c[0])}:</b> ${esc(c[1])}</li>`).join("")}</ul>`}
       ${sh.people?`<p class="priv">אנשים בשוט: מהגב או ידיים. פנים רק באישור.</p>`:""}</div>
       <div class="side"><div class="frame">${ps.cells.map((c,ci)=>cellBtn(t,i,ci,c,sh.lay)).join("")}</div></div>
@@ -1104,16 +1117,16 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
       <div class="cap lenrow"><span>אורך בסרטון</span><button data-len="${i}" data-d="-0.5" aria-label="קצר יותר">−</button><b>${shotD(sh,ps).toFixed(1)} שנ׳${trimLen(ps.cells[0])&&ps.cells.length===1?" ✂️":""}</b><button data-len="${i}" data-d="0.5" aria-label="ארוך יותר">+</button></div>
       ${sh.map?mapFields(i,ps.cells[0].map||{}):""}
       <label class="cap"><span>אפקט סאונד</span><select data-sfx="${i}">${SFX_LIST.map(([k,n])=>`<option value="${k}"${(ps.sfx||"")===k?" selected":""}>${n}</option>`).join("")}</select><button class="sfxplay" data-sfxp="${i}" aria-label="השמעה">▶</button></label>
-      ${sh.extra?`<div class="xctl"><button data-mv="${i}" data-dir="-1" ${i===0?"disabled":""}>↑ למעלה</button><button data-mv="${i}" data-dir="1" ${i===P.shots.length-1?"disabled":""}>↓ למטה</button><button data-del="${i}">מחיקת השוט</button></div>`:""}</article>`}).join("")}
-    <button class="btn addshot" id="addShot">+ הוספת שוט</button>
-    ${projDur(P)>31?`<div class="note warm">הסרטון המלא יוצא ${Math.round(projDur(P))} שניות. לאינסטגרם עדיף עד 30: אפשר למחוק שוט נוסף, או להשאיר שוט ריק (שוט ריק לא נכנס לסרטון).</div>`:""}
+      ${sh.extra?`<div class="xctl"><button data-mv="${i}" data-dir="-1" ${i===0?"disabled":""}>→ מוקדם יותר</button><button data-mv="${i}" data-dir="1" ${i===P.shots.length-1?"disabled":""}>מאוחר יותר ←</button><button data-del="${i}">מחיקת השוט</button></div>`:""}</article>`}).join("")}
     <section class="endc"><h3>הסיום</h3><div class="small">שלוש השורות בסוף הסרטון</div>
       ${P.end.map((v,i)=>`<label class="cap"><span>${["משפט","חתימה","אתר"][i]}</span><input data-end="${i}" value="${esc(v)}" maxlength="50" ${i===2?'dir="ltr"':""}></label>`).join("")}
       <div class="logorow">${Player.logo?`<img src="${Player.logo.src}" alt="הלוגו">`:""}<div><b>הלוגו</b><div class="small">מופיע בסוף, ליד האתר. לכל התבניות.</div></div>
-        <button class="btn" id="logoBtn">${Player.logo?"החלפה":"העלאת לוגו"}</button>${Player.logo?'<button class="btn ghost" id="logoDel">הסרה</button>':""}</div></section>
+        <button class="btn" id="logoBtn">${Player.logo?"החלפה":"העלאת לוגו"}</button>${Player.logo?'<button class="btn ghost" id="logoDel">הסרה</button>':""}</div></section></div>
+    <button class="btn addshot" id="addShot">+ הוספת שוט</button>
+    ${projDur(P)>31?`<div class="note warm">הסרטון המלא יוצא ${Math.round(projDur(P))} שניות. לאינסטגרם עדיף עד 30: אפשר למחוק שוט נוסף, או להשאיר שוט ריק (שוט ריק לא נכנס לסרטון).</div>`:""}
     <div class="note"><b>רוצים לראות איך זה ייראה לפני שמצלמים?</b><br>${P.shots.some(s=>s.cells.some(c=>c.kind==="demo"))?`<button class="linkbtn" id="demoOff">מחיקת הדוגמאות</button>`:`<button class="linkbtn" id="demoOn">מילוי השוטים החסרים בציורי דוגמה</button>`}
       · <button class="linkbtn" id="resetProj">התחלה מחדש</button>${P.info?' · <button class="linkbtn" id="tripDel">מחיקת הטיול</button>':""}</div>`;
-  $("#playBtn").disabled=!S.length;if(P.days)dayBind();
+  shotsBind();$("#playBtn").disabled=!S.length;if(P.days)dayBind();
   $("#logoBtn").onclick=()=>{const f=$("#logoFile");f.value="";f.click()};
   const ld=$("#logoDel");if(ld)ld.onclick=async()=>{await delClip("logo");Player.logo=null;renderProj()};
   $("#backHome").onclick=()=>leaveProj(renderHome);
@@ -1126,7 +1139,7 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
     const def=P.shots[i].def;if(def&&typeof def==="object")def.d=m.st==="flight"?4.6:3.4;c.thumb=mapThumb(m);saveAll();renderProj()});
   document.querySelectorAll("[data-mpl]").forEach(sel=>sel.onchange=async()=>{const c=P.shots[+sel.dataset.mpl].cells[0];c.map[sel.dataset.f]=sel.value;await loadWorld();c.thumb=mapThumb(c.map);saveAll();renderProj()});
   document.querySelectorAll("[data-map]").forEach(inp=>{inp.oninput=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.map[inp.dataset.f]=inp.value;saveAll()};inp.onchange=()=>{const c=P.shots[+inp.dataset.map].cells[0];c.thumb=mapThumb(c.map);saveAll();renderProj()}});
-  document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+(+b.dataset.dir);if(j<0||j>=P.shots.length)return;const a=P.shots;[a[i],a[j]]=[a[j],a[i]];saveAll();renderProj();const el=document.querySelectorAll(".shot")[j];if(el)el.scrollIntoView({block:"center"})});
+  document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+(+b.dataset.dir);if(j<0||j>=P.shots.length)return;const a=P.shots;[a[i],a[j]]=[a[j],a[i]];saveAll();CS=j;keepY()});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const i=+b.dataset.del;ask("למחוק את השוט?","השוט שהוספת והצילום שבו יימחקו.","מחיקה",async()=>{for(const c of P.shots[i].cells)await delClip(c.id);P.shots.splice(i,1);saveAll();renderProj()})});
   const keepY=()=>{const y=scrollY;renderProj();scrollTo(0,y)};
   $("#pjFont").onchange=async e=>{P.font=e.target.value;saveAll();await fontsReady;keepY()};
@@ -1144,7 +1157,7 @@ function renderProj(){view="proj";document.body.classList.remove("atgate");const
   document.querySelectorAll("[data-end]").forEach(inp=>inp.oninput=()=>{P.end[+inp.dataset.end]=inp.value;saveAll()});
   const dOn=$("#demoOn");if(dOn)dOn.onclick=()=>{P.shots.forEach((s,i)=>s.cells.forEach((c,ci)=>{if(!c.has)Object.assign(c,{has:true,kind:"demo",seed:i*3+ci,dur:5,thumb:demoThumb(i*3+ci)})}));saveAll();renderProj();toast("השוטים החסרים מולאו בציורים. עכשיו ▶ צפייה וייצוא.")};
   const dOff=$("#demoOff");if(dOff)dOff.onclick=()=>{P.shots.forEach(s=>s.cells.forEach(c=>{if(c.kind==="demo")Object.assign(c,{has:false,kind:null,thumb:null})}));saveAll();renderProj()};
-  $("#resetProj").onclick=()=>ask("להתחיל את התבנית מחדש?",P.days?"כל הימים ביומן, עם הצילומים והכותרות, יימחקו מהטלפון.":"כל השוטים והכותרות של התבנית הזו יימחקו מהטלפון.","מחיקה והתחלה מחדש",async()=>{for(const s of allShots(P))for(const c of s.cells)await delClip(c.id);const np=newProj(P.tid);np.pid=P.pid;if(P.info)np.info=P.info;PR[P.pid]=np;P=np;saveAll();renderProj()})}
+  $("#resetProj").onclick=()=>ask("להתחיל את התבנית מחדש?",P.days?"כל הימים ביומן, עם הצילומים והכותרות, יימחקו מהטלפון.":"כל השוטים והכותרות של התבנית הזו יימחקו מהטלפון.","מחיקה והתחלה מחדש",async()=>{for(const s of allShots(P))for(const c of s.cells)await delClip(c.id);const np=newProj(P.tid);np.pid=P.pid;if(P.info)np.info=P.info;PR[P.pid]=np;P=np;CS=0;saveAll();renderProj()})}
 /* asked when leaving a trip that has real shots and no details yet (and from "שמירת הטיול") */
 /* every list on the film page opens as a small tray, so the preview stays in sight while choosing */
 const Tray={sel:null,
@@ -1165,13 +1178,24 @@ document.addEventListener("pointerup",e=>{if(Tray.sel&&!e.target.closest("#tray,
 const SCOPES=[["day","היום הזה"],["short","תקציר הטיול"],["all","כל הטיול"]];
 const scopeBtns=()=>SCOPES.map(([k,n])=>{const T=totalOf(segs(P,k));return `<button data-v="${k}" class="${k===scopeOf(P)?"on":""}" ${T?"":"disabled"}>${n}${T?" · "+mmss(T):""}</button>`}).join("");
 function scopeNote(){const k=scopeOf(P),T=totalOf(segs(P,k));return k==="day"?"סרטון של היום הפתוח בלבד.":(k==="short"?"הרגע של היום מכל יום, עם המשפט שכתבתם.":"כל השוטים מכל הימים, לפי הסדר.")+(T>60?` הייצוא נמשך ${mmss(T)} דקות, כמו אורך הסרטון.`:"")}
+/* ---- the strip of shots. CS = the shot in the middle (the last one is the end card) ---- */
+let CS=0;
+const midX=el=>{const r=el.getBoundingClientRect();return r.left+r.width/2};
+function goShot(i,smooth){const box=$("#shots");if(!box)return;i=clamp(i,0,box.children.length-1);box.scrollTo({left:box.scrollLeft+midX(box.children[i])-midX(box),behavior:smooth?"smooth":"instant"});if(!smooth){CS=i;numMark()}}
+function numMark(){const el=$("#shotNums");if(!el)return;[...el.children].forEach((b,i)=>b.classList.toggle("on",i===CS));const on=el.children[CS];if(on)el.scrollLeft+=midX(on)-midX(el)}
+function shotsBind(){const box=$("#shots");let raf=0;goShot(CS);
+  box.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!box.isConnected||!box.clientWidth)return;const m=midX(box);let k=0,d=1e9;[...box.children].forEach((c,i)=>{const x=Math.abs(midX(c)-m);if(x<d){d=x;k=i}});if(k!==CS){CS=k;numMark()}clearTimeout(spotT);spotT=setTimeout(rememberSpot,400)})};
+  $("#shotNums").onclick=e=>{const b=e.target.closest("[data-go]");if(b)goShot(+b.dataset.go,true)}}
+/* open the page on one shot */
+function showShot(i){goShot(i);const n=$("#shotNums");if(n)scrollTo(0,scrollY+n.getBoundingClientRect().top-$("header.top").offsetHeight-8)}
+addEventListener("resize",()=>{if(view==="proj")goShot(CS)});
 function dayCard(){const d=P.days[P.day],last=P.days.length>1;return `<div class="design days"><div class="dhead">היומן</div>
   <div class="dchips" id="dayChips">${P.days.map((x,i)=>`<button data-day="${i}" class="${i===P.day?"on":""}"><b>יום ${i+1}</b><small>${esc(x.place||dayDM(x.date))}</small>${dayShot(x)?'<i></i>':""}</button>`).join("")}<button class="new" id="dayNew"><b>+ יום חדש</b><small>${dayDM(nextDate(P))}</small></button></div>
   <label class="cap"><span>איפה היינו</span><input id="dayPlace" value="${esc(d.place||"")}" maxlength="32" placeholder="למשל: צ׳יאנג מאי"></label>
   <label class="cap"><span>תאריך</span><input id="dayDate" type="date" value="${esc(d.date||"")}"></label>
   <div class="dsc"><span>מה ייכנס לסרטון</span><div class="seg" id="dayScope">${scopeBtns()}</div><div class="small" id="dayNote">${scopeNote()}</div></div>
   ${last?`<button class="linkbtn" id="dayDel">מחיקת יום ${P.day+1}</button>`:""}</div>`}
-function goDay(i,top){P.day=clamp(i,0,P.days.length-1);saveAll();const y=scrollY;renderProj();scrollTo(0,top?0:y)}
+function goDay(i,top){CS=0;P.day=clamp(i,0,P.days.length-1);saveAll();const y=scrollY;renderProj();scrollTo(0,top?0:y)}
 function dayBind(){const d=P.days[P.day],ch=$("#dayChips"),on=ch.querySelector(".on");if(on)ch.scrollLeft+=on.getBoundingClientRect().left-ch.getBoundingClientRect().left-(ch.clientWidth-on.offsetWidth)/2;
   ch.onclick=e=>{const b=e.target.closest("[data-day]");if(b)goDay(+b.dataset.day)};
   $("#dayNew").onclick=()=>{P.days.push(newDay(P.tid,nextDate(P)));goDay(P.days.length-1);toast(`יום ${P.days.length} נפתח. איפה אתם היום?`)};
@@ -1256,12 +1280,12 @@ function addShotSheet(){$("#sheetBox").innerHTML=`<h2>הוספת שוט</h2>
     const at=+$("#addPos").value,cells=LAY[def.lay].map((_,ci)=>({id:P.tid+"-x"+st+"-"+ci,has:false}));
     if(def.map){const m={a:"נקודת יציאה",b:"נקודת סיום",km:"12 ק״מ",seed:1+Math.floor(Math.random()*20)};Object.assign(cells[0],{has:true,kind:"map",map:m,thumb:mapThumb(m)})}
     P.shots.splice(at,0,{def,cap:def.map?"המסלול של היום":"",cells});saveAll();$("#sheet").hidden=true;renderProj();
-    const el=document.querySelectorAll(".shot")[at];if(el)el.scrollIntoView({block:"center"});toast("נוסף שוט. לוחצים על המסגרת כדי לצלם.")})}
+    showShot(at);toast("נוסף שוט. לוחצים על המסגרת כדי לצלם.")})}
 /* ---- logo: one for all templates, drawn next to the website on the end card ---- */
 async function loadLogo(){const b=await getClip("logo");if(!b){Player.logo=null;return}try{Player.logo=await loadImg(URL.createObjectURL(b))}catch(e){Player.logo=null}}
 function demoThumb(seed){const c=document.createElement("canvas");c.width=90;c.height=160;drawDemo(c.getContext("2d"),0,0,90,160,seed,0);return c.toDataURL("image/jpeg",.7)}
-function openTpl(tid){P=proj(tid);saveAll();renderProj();scrollTo(0,0);rememberSpot()}
-function openProj(pid){if(!PR[pid])return renderHome();P=fix(PR[pid]);renderProj();scrollTo(0,0);rememberSpot()}
+function openTpl(tid){CS=0;P=proj(tid);saveAll();renderProj();scrollTo(0,0);rememberSpot()}
+function openProj(pid){if(!PR[pid])return renderHome();P=fix(PR[pid]);CS=0;renderProj();scrollTo(0,0);rememberSpot()}
 $("#view").addEventListener("click",e=>{const b=e.target.closest(".tcard");if(b)openTpl(b.dataset.t);});
 $("#brandBtn").onclick=()=>{Player.stop();if(view==="proj")leaveProj(renderHome);else renderHome()};
 
@@ -1442,13 +1466,17 @@ async function playFrom(t){unlockAudio();if(Player.run){Player.stop();await new 
 /* a shot: jump to where its title shows */
 const shotT=s=>s.t0+Math.min(1.1,s.d*.45);
 function jumpShot(k){const S=segs(P);k=clamp(k,0,S.length-1);const t=shotT(S[k]);if(Player.run)playFrom(S[k].t0);else showAt(t)}
-$("#shotNav").onclick=e=>{const b=e.target.closest("[data-k]");if(b)jumpShot(+b.dataset.k)};
-{const bar=$("#pbar");let on=false,was=false;const tAt=ev=>{const r=bar.getBoundingClientRect();return clamp((ev.clientX-r.left)/r.width,0,1)*totalOf(segs(P))};
+/* one tap: go to the shot. Two taps: edit it. Timed here, because iPhone does not always send dblclick; the place is checked because the strip may move after the first tap */
+function editShot(k){const s=segs(P)[k];if(!s)return;$("#playClose").click();CS=0;if(s.day!=null)P.day=s.day;saveAll();renderProj();const i=s.kind==="shot"?s.i:P.shots.length;showShot(i);toast(s.kind==="shot"?"עריכה של שוט "+(i+1)+(P.days?", יום "+(P.day+1):""):"עריכה של הסוף")}
+{let tap=null;$("#shotNav").onclick=e=>{const now=Date.now();if(tap&&now-tap.at<420&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<24){const k=tap.k;tap=null;editShot(k);return}
+  const b=e.target.closest("[data-k]");if(!b){tap=null;return}tap={k:+b.dataset.k,at:now,x:e.clientX,y:e.clientY};jumpShot(tap.k)}}
+$("#navTip").onclick=()=>toast("לחיצה אחת על מספר: קפיצה לשוט. לחיצה כפולה: חזרה לעריכה שלו.",5000);
+{const bar=$("#pbar");let on=false,was=false;const tAt=ev=>{const r=bar.getBoundingClientRect();return clamp((r.right-ev.clientX)/r.width,0,1)*totalOf(segs(P))};
   bar.onpointerdown=ev=>{ev.preventDefault();on=true;was=!!Player.run;if(was)Player.stop();bar.setPointerCapture(ev.pointerId);showAt(tAt(ev))};
   bar.onpointermove=ev=>{if(on)showAt(tAt(ev))};
   bar.onpointerup=bar.onpointercancel=ev=>{if(!on)return;on=false;if(was)playFrom(PT);else $("#bigPlay").hidden=false}}
 {let x0=null,y0=0,swiped=false;scr.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;swiped=false});
-  scr.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){swiped=true;const S=segs(P);jumpShot(segAt(S,PT)+(dx<0?1:-1))}});
+  scr.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){swiped=true;const S=segs(P);jumpShot(segAt(S,PT)+(dx>0?1:-1))}});
   scr.addEventListener("click",e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true)}
 $("#bigPlay").onclick=async()=>{if(Player.run){Player.stop();return}playFrom(PT)};
 scr.onclick=()=>{if(Player.run)Player.stop()};
@@ -1523,7 +1551,7 @@ $("#drawer").addEventListener("click",async e=>{const b=e.target.closest("[data-
   if(go==="share"){try{if(navigator.share){await navigator.share({title:"Trip Lab",text:"מצלמים בטיול לפי תבנית, ויוצאים עם סרטון לאינסטגרם.",url:APP_URL});return}}catch(err){if(err&&err.name==="AbortError")return}
     try{await navigator.clipboard.writeText(APP_URL);toast("הקישור הועתק")}catch(err){toast(APP_URL,5000)}return}
   if(go==="install"){if(installEvt&&!isInstalled()){const p=installEvt;installEvt=null;p.prompt();return}installSheet();return}
-  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 1.9.1 · ${APP_DATE}</b><ul><li>במסך מפוצל, אחרי עצירה החלק נשמר לבד והמצלמה עוברת מיד לחלק הבא.</li><li>כפתור חזרה של הטלפון סוגר את המצלמה ולא את האפליקציה.</li><li>אם המצלמה נתקעת, היא נפתחת מחדש.</li></ul></div><div class="ver"><b>גרסה 1.9</b><ul><li>תבנית חדשה: יומן טיול. לסוף שבוע או לחודש: כל יום עמוד משלו, עם תאריך, מקום וחמישה רגעים</li><li>מהיומן יוצאים שלושה סרטונים: היום הזה, תקציר הטיול (הרגע של כל יום), או כל הטיול</li></ul></div><div class="ver"><b>גרסה 1.8</b><ul><li>בחירת גופן, מראה ומיקום נפתחת קטנה למטה, ורואים את השינוי על המסך תוך כדי</li><li>הפלח לכל הרוחב ישר</li></ul></div><div class="ver"><b>גרסה 1.7</b><ul><li>בקיצור השוט, אותו כפתור: ניגון, עצירה במקום, המשך משם, וחזרה להתחלה</li><li>ידיות דקות ושקופות, עם קו וזמן מדויקים. סימן אדום מראה איפה עצרתם, והקו נצמד אליו</li></ul></div><div class="ver"><b>גרסה 1.6</b><ul><li>אפשר סרטון בלי כותרות: "מראה" ← "בלי כותרות". הסוף עם האתר נשאר</li></ul></div><div class="ver"><b>גרסה 1.5</b><ul><li>בכרטיס "הכותרות בסרטון" יש תצוגה חיה: רואים מיד את הגופן, המראה והמיקום</li></ul></div><div class="ver"><b>גרסה 1.4</b><ul><li>תבנית חדשה: יום עבודה, 6 שוטים</li><li>בכל שוט: אורך בסרטון, עם − ו־+</li><li>בראש התבנית: גופן, מראה ומיקום של הכותרות</li><li>הכותרת של שוט 1 נקראת "כותרת ראשית", והכותרות מוצגות בגופן שבחרתם</li></ul></div><div class="ver"><b>גרסה 1.3</b><ul><li>במסך הצפייה: כפתור לכל שוט, גרירה על הפס, והחלקה על המסך לשוט הבא או הקודם</li><li>הניגון ממשיך מהמקום שעצרתם</li><li>כל שוט אפשר לצלם עד 15 שניות, ואז לקצר</li></ul></div><div class="ver"><b>גרסה 1.2</b><ul><li>בקיצור השוט הקול חזק, באותה עוצמה כמו בסרטון</li></ul></div><div class="ver"><b>גרסה 1.1</b><ul><li>✂️ קיצור שוט: בוחרים איפה השוט מתחיל ואיפה הוא נגמר. נוגעים במסגרת, או בשורה "קיצור שוט" במסך הצפייה</li><li>מסרטון ארוך מהגלריה אפשר לבחור כל קטע</li></ul></div><div class="ver"><b>גרסה 1.0</b><ul><li>הקול מהשטח חזק יותר, ובאותה עוצמה בכל השוטים</li><li>הגופן של האתר נקרא עכשיו "עומר"</li></ul></div><div class="ver"><b>גרסה 0.9</b><ul><li>מיקום הכותרות: באמצע או למטה</li><li>שני מראות חדשים: פלח לכל הרוחב וזכוכית לכל הרוחב</li></ul></div><div class="ver"><b>גרסה 0.8</b><ul><li>הקול נלקח מהמיקרופון של המצלמה, בלי העיבוד של שיחת טלפון</li><li>הקול של כל שוט: לחיצה במסך הצפייה מוסיפה או מורידה אותו</li><li>מעברי קול רכים בין השוטים, בלי חורים</li><li>אחרי צילום: נגיעה בסרטון משמיעה את הקול</li></ul></div><div class="ver"><b>גרסה 0.7</b><ul><li>מפת מסלול בשבעה סוגים: הררי, מישור ושדות, מדבר, חוף ים והרים, עיר והרים, עירוני, וטיסה בין ארצות</li><li>טיסה: מפת עולם אמיתית, קו אדום ומטוס שטס מארץ לארץ, עם עצירה בדרך</li><li>ארבעה מראות חדשים לכותרות: פלח שקוף, זכוכית, פינות מצלמה ומסגרת כפולה. גם בסוף הסרטון</li></ul></div><div class="ver"><b>גרסה 0.6</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
+  if(go==="news"){info("מה חדש",`<div class="ver"><b>גרסה 2.0 · ${APP_DATE}</b><ul><li>עוברים בין השוטים בהחלקה לצד, מימין לשמאל. לחיצה על מספר קופצת לשוט.</li><li>גם בצפייה, שוט 1 מימין והסוף משמאל.</li><li>בצפייה, לחיצה כפולה על מספר של שוט מחזירה לעריכה שלו. סימן הקריאה מזכיר את זה.</li></ul></div><div class="ver"><b>גרסה 1.9.1</b><ul><li>במסך מפוצל, אחרי עצירה החלק נשמר לבד והמצלמה עוברת מיד לחלק הבא.</li><li>כפתור חזרה של הטלפון סוגר את המצלמה ולא את האפליקציה.</li><li>אם המצלמה נתקעת, היא נפתחת מחדש.</li></ul></div><div class="ver"><b>גרסה 1.9</b><ul><li>תבנית חדשה: יומן טיול. לסוף שבוע או לחודש: כל יום עמוד משלו, עם תאריך, מקום וחמישה רגעים</li><li>מהיומן יוצאים שלושה סרטונים: היום הזה, תקציר הטיול (הרגע של כל יום), או כל הטיול</li></ul></div><div class="ver"><b>גרסה 1.8</b><ul><li>בחירת גופן, מראה ומיקום נפתחת קטנה למטה, ורואים את השינוי על המסך תוך כדי</li><li>הפלח לכל הרוחב ישר</li></ul></div><div class="ver"><b>גרסה 1.7</b><ul><li>בקיצור השוט, אותו כפתור: ניגון, עצירה במקום, המשך משם, וחזרה להתחלה</li><li>ידיות דקות ושקופות, עם קו וזמן מדויקים. סימן אדום מראה איפה עצרתם, והקו נצמד אליו</li></ul></div><div class="ver"><b>גרסה 1.6</b><ul><li>אפשר סרטון בלי כותרות: "מראה" ← "בלי כותרות". הסוף עם האתר נשאר</li></ul></div><div class="ver"><b>גרסה 1.5</b><ul><li>בכרטיס "הכותרות בסרטון" יש תצוגה חיה: רואים מיד את הגופן, המראה והמיקום</li></ul></div><div class="ver"><b>גרסה 1.4</b><ul><li>תבנית חדשה: יום עבודה, 6 שוטים</li><li>בכל שוט: אורך בסרטון, עם − ו־+</li><li>בראש התבנית: גופן, מראה ומיקום של הכותרות</li><li>הכותרת של שוט 1 נקראת "כותרת ראשית", והכותרות מוצגות בגופן שבחרתם</li></ul></div><div class="ver"><b>גרסה 1.3</b><ul><li>במסך הצפייה: כפתור לכל שוט, גרירה על הפס, והחלקה על המסך לשוט הבא או הקודם</li><li>הניגון ממשיך מהמקום שעצרתם</li><li>כל שוט אפשר לצלם עד 15 שניות, ואז לקצר</li></ul></div><div class="ver"><b>גרסה 1.2</b><ul><li>בקיצור השוט הקול חזק, באותה עוצמה כמו בסרטון</li></ul></div><div class="ver"><b>גרסה 1.1</b><ul><li>✂️ קיצור שוט: בוחרים איפה השוט מתחיל ואיפה הוא נגמר. נוגעים במסגרת, או בשורה "קיצור שוט" במסך הצפייה</li><li>מסרטון ארוך מהגלריה אפשר לבחור כל קטע</li></ul></div><div class="ver"><b>גרסה 1.0</b><ul><li>הקול מהשטח חזק יותר, ובאותה עוצמה בכל השוטים</li><li>הגופן של האתר נקרא עכשיו "עומר"</li></ul></div><div class="ver"><b>גרסה 0.9</b><ul><li>מיקום הכותרות: באמצע או למטה</li><li>שני מראות חדשים: פלח לכל הרוחב וזכוכית לכל הרוחב</li></ul></div><div class="ver"><b>גרסה 0.8</b><ul><li>הקול נלקח מהמיקרופון של המצלמה, בלי העיבוד של שיחת טלפון</li><li>הקול של כל שוט: לחיצה במסך הצפייה מוסיפה או מורידה אותו</li><li>מעברי קול רכים בין השוטים, בלי חורים</li><li>אחרי צילום: נגיעה בסרטון משמיעה את הקול</li></ul></div><div class="ver"><b>גרסה 0.7</b><ul><li>מפת מסלול בשבעה סוגים: הררי, מישור ושדות, מדבר, חוף ים והרים, עיר והרים, עירוני, וטיסה בין ארצות</li><li>טיסה: מפת עולם אמיתית, קו אדום ומטוס שטס מארץ לארץ, עם עצירה בדרך</li><li>ארבעה מראות חדשים לכותרות: פלח שקוף, זכוכית, פינות מצלמה ומסגרת כפולה. גם בסוף הסרטון</li></ul></div><div class="ver"><b>גרסה 0.6</b><ul><li>מסגרת צילום אחת גדולה לכל שוט, גם בטלפון קטן</li><li>כותרות גדולות יותר. מה כדאי לצלם נפתח בכפתור 💡 טיפ</li><li>LET&#39;S REEL בצד שמאל, מתחת ל-TRIP LAB</li><li>צילמתם לרוחב? לפני הצפייה האפליקציה מציעה לעשות את הסרטון לרוחב, והסרטון בסוף נראה לרוחב</li><li>במצלמה: כפתור שהופך את כל הסרטון לרוחב או לאורך</li><li>טשטוש רך ואמיתי מאחורי סרטון שצולם בכיוון השני, בלי משבצות</li></ul></div><div class="ver"><b>גרסה 0.5</b><ul><li>שער פתיחה כמו בטריילר לאב: המשך טיול או טיול חדש</li><li>דף "המשך טיול" עם כל הטיולים השמורים: פתיחה, שם ומחיקה</li><li>הסוף של הסרטון ארוך יותר, עם הלוגו והאתר</li><li>עשרה גופנים לכותרות, ביניהם הגופן של האתר של עומר</li><li>שישה שירים קצביים לטיולים, ושיר מהטלפון</li></ul></div><div class="ver"><b>גרסה 0.4</b><ul><li>מסך פתיחה</li><li>הטיולים שלי: כל טיול נשמר עם הקבוצה, התאריך והיעד, ואפשר לחזור אליו</li><li>מהצילום הראשון הכול נשמר בטלפון, וביציאה מהתבנית שואלים על הקבוצה והיעד</li><li>אותה תבנית אפשר לצלם לכמה קבוצות</li><li>צפייה וייצוא: הסרטון גדול, לאורך וגם לרוחב, וההגדרות בפס שגוללים לצדדים בתחתית</li></ul></div><div class="ver"><b>גרסה 0.3.1</b><ul><li>האייקון הסופי</li><li>אחרי התקנה, האפליקציה מסתובבת גם לרוחב</li></ul></div><div class="ver"><b>גרסה 0.3</b><ul><li>בתפריט: הוספת שוט, ועדכון האפליקציה בלחיצה</li><li>סרטון לרוחב (16:9) ליוטיוב ולאתר, או לאורך לאינסטגרם. בוחרים בראש התבנית</li><li>סרטון שצולם בכיוון הלא נכון נכנס שלם, עם רקע מטושטש מאחוריו</li><li>תזכורת לסובב את הטלפון כשהוא בכיוון הלא נכון</li><li>האפליקציה נפתחת איפה שהפסקתם</li><li>לחיצה על מסגרת: צילום עכשיו או מהגלריה (סרטון או תמונה)</li><li>הוספת שוט משלכם, עם הזזה למעלה ולמטה ומחיקה</li><li>אפקט סאונד לכל שוט: צעדים, גשם, ברק, קפה רותח, ציפורים, יער, גלים, רוח</li><li>בחירת גופן ומראה לכותרות</li><li>הלוגו שלכם בסוף הסרטון, ליד האתר</li><li>תבניות חדשות: קולנוע של שביל, טיול משפחתי, יוצאים לטרק, טריפ של יום אחד</li><li>תמונה חדשה לכל תבנית, ושתי תבניות בכל שורה</li><li>גופן חדש לכותרות של האפליקציה</li><li>סלפי עם קול: המצלמה הקדמית נפתחת לבד, עד 8 שניות, והמוזיקה יורדת מתחת לדיבור</li><li>מטייל מספר: מצלמים מישהו מהקבוצה מדבר, עם קול, דרך "+ הוספת שוט"</li><li>טיימלאפס: 15, 30 או 60 שניות בשטח נהיות 3 שניות בסרטון</li><li>מפת מסלול: מפה מצוירת שהקו שלה נמשך מנקודה לנקודה, עם השמות והמרחק</li><li>הוספת שוט בכל מקום: בהתחלה, אחרי שוט אחר או בסוף</li><li>עוצמת האפקטים: נמוך, בינוני או גבוה</li></ul></div><div class="ver"><b>גרסה 0.1 · ${APP_DATE}</b><ul><li>אב-טיפוס ראשון: חמש תבניות, שתיים מהן זמניות</li><li>שוט עד 5 שניות, ולחיצה שנייה עוצרת מוקדם</li><li>מסך מפוצל לשניים ולארבעה: מצלמים כל חלק לחוד</li><li>כותרות מוכנות שאפשר לשנות, וסיום עם החתימה והאתר</li><li>ייצוא אנכי 9:16 לאינסטגרם, עם הקול מהשטח ושתי מנגינות מקוריות</li></ul></div>`);return}
   if(go==="about"){info("אודות ופרטיות",`<p><b>Trip Lab</b> (שם עבודה) היא מצלמה של מדריך טיולים: בוחרים תבנית, מצלמים בשטח לפי הרשימה, ויוצאים מהטיול עם סרטון אנכי גמור לאינסטגרם.</p>
     <p><b>פרטיות:</b> הצילומים נשמרים רק בטלפון. שום דבר לא נשלח לשרת. התבניות בנויות על נוף, גב וידיים. פנים, ובמיוחד ילדים, רק באישור.</p>
     <p><b>מוזיקה:</b> "אוויר פתוח" ו"בוקר שקט" נכתבו בתוך האפליקציה. מפת העולם בטיסה: Natural Earth (נחלת הכלל). השירים עם ♪ הם של Kevin MacLeod (<span dir="ltr">incompetech.com</span>), ברישיון <span dir="ltr">Creative Commons: By Attribution 4.0</span>, והקרדיט שלהם נכנס לבד לסוף הסרטון. שיר מהטלפון: באחריותכם, ובאינסטגרם שיר מוכר יכול להיחסם.</p>
@@ -1545,7 +1573,7 @@ if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))addEventL
 /* ---- resume where we stopped: the screen, the scroll, the shot ---- */
 const SPOT="triplab.spot";
 function rememberSpot(){try{const play=!$("#play").hidden,cam=!$("#cam").hidden;
-  localStorage.setItem(SPOT,JSON.stringify({v:P?(play?"play":"proj"):"home",pid:P?P.pid:null,tid:P?P.tid:null,y:Math.round(scrollY),si:cam?Cam.si:null,at:Date.now()}))}catch(e){}}
+  localStorage.setItem(SPOT,JSON.stringify({v:P?(play?"play":"proj"):"home",pid:P?P.pid:null,tid:P?P.tid:null,y:Math.round(scrollY),cs:CS,si:cam?Cam.si:null,at:Date.now()}))}catch(e){}}
 let spotT=0;addEventListener("scroll",()=>{clearTimeout(spotT);spotT=setTimeout(rememberSpot,400)},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)rememberSpot()});addEventListener("pagehide",rememberSpot);
 function restoreSpot(){let sp=null;try{sp=JSON.parse(localStorage.getItem(SPOT)||"null")}catch(e){}
@@ -1553,8 +1581,8 @@ function restoreSpot(){let sp=null;try{sp=JSON.parse(localStorage.getItem(SPOT)|
   if(!sp||sp.v==="home"||!PR[pid]){renderHome();return}
   openProj(pid);
   requestAnimationFrame(()=>{const arts=document.querySelectorAll("article.shot");
-    if(sp.si!=null&&arts[sp.si]){arts[sp.si].scrollIntoView({block:"center"});toast("חזרתם לשוט "+(sp.si+1)+". לוחצים על המסגרת כדי להמשיך לצלם.",4000)}
-    else scrollTo(0,sp.y||0);
+    if(sp.si!=null&&arts[sp.si]){showShot(sp.si);toast("חזרתם לשוט "+(sp.si+1)+". לוחצים על המסגרת כדי להמשיך לצלם.",4000)}
+    else{goShot(sp.cs||0);scrollTo(0,sp.y||0)}
     if(sp.v==="play")openPlay()})}
 
 /* ============ START ============ */
